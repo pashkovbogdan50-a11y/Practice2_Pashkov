@@ -9,11 +9,11 @@
 <div class="card mb-3" style="max-width:620px">
     <div class="card-body">
         <dl class="row mb-0">
-            <dt class="col-sm-4">Зала</dt>          <dd class="col-sm-8">@Model.Screening.HallName</dd>
+            <dt class="col-sm-4">Зала</dt>          <dd class="col-sm-8">@Model.Screening.Hall?.Name</dd>
             <dt class="col-sm-4">Дата і час</dt>    <dd class="col-sm-8">@Model.Screening.StartTime.ToString("dd.MM.yyyy HH:mm")</dd>
             <dt class="col-sm-4">Ціна квитка</dt>   <dd class="col-sm-8">@Model.Screening.TicketPrice.ToString("N2") грн</dd>
             <dt class="col-sm-4">Вільних місць</dt> <dd class="col-sm-8">@Model.Screening.FreeSeats</dd>
-            <dt class="col-sm-4">Формат</dt>        <dd class="col-sm-8">@(Model.Screening.Is3D ? "3D" : "2D")</dd>
+            <dt class="col-sm-4">Формат</dt>        <dd class="col-sm-8">@(Model.Screening.Hall?.Is3D == true ? "3D" : "2D")</dd>
         </dl>
     </div>
 </div>

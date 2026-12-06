@@ -1,54 +1,61 @@
 using System.Text;
+using CinemaSite.Data;
 using CinemaSite.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 
 namespace CinemaSite.Pages.Screenings;
 
 public class IndexModel : PageModel
 {
+    private readonly AppDbContext _db;
+    public IndexModel(AppDbContext db) => _db = db;
+
     public List<Screening> Screenings { get; set; } = new();
 
-    /// <summary>Рядок пошуку за назвою фільму (з рядка запиту ?Search=...).</summary>
     [BindProperty(SupportsGet = true)]
     public string? Search { get; set; }
 
-    // Підсумки, обчислені засобами LINQ
     public int TotalFreeSeats { get; private set; }
     public decimal AveragePrice { get; private set; }
     public int SoldOutCount { get; private set; }
 
-    public void OnGet(bool empty = false)
+    public async Task OnGetAsync(bool empty = false)
     {
-        Screenings = empty ? new() : Filtered();
+        Screenings = empty ? new() : await Query().ToListAsync();
         TotalFreeSeats = Screenings.Sum(s => s.FreeSeats);
         AveragePrice = Screenings.Any() ? Screenings.Average(s => s.TicketPrice) : 0m;
         SoldOutCount = Screenings.Count(s => s.IsSoldOut);
     }
 
-    private List<Screening> Filtered()
+    // Запит до бази: сеанси разом із залою (Include → LEFT/INNER JOIN), відсортовані за часом
+    private IQueryable<Screening> Query()
     {
-        var list = ScreeningStore.GetAll();
+        var q = _db.Screenings.Include(s => s.Hall).AsNoTracking();
         if (!string.IsNullOrWhiteSpace(Search))
-            list = list.Where(s => s.MovieTitle.Contains(Search.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
-        return list;
+            q = q.Where(s => s.MovieTitle.Contains(Search.Trim()));
+        return q.OrderBy(s => s.StartTime);
     }
 
-    // Іменований обробник видалення: POST /Screenings?handler=Delete&id=5
-    public IActionResult OnPostDelete(int id)
+    public async Task<IActionResult> OnPostDeleteAsync(int id)
     {
-        TempData["Message"] = ScreeningStore.Remove(id) ? "Сеанс видалено." : "Сеанс не знайдено.";
+        var s = await _db.Screenings.FindAsync(id);
+        if (s != null)
+        {
+            _db.Screenings.Remove(s);
+            await _db.SaveChangesAsync();
+        }
+        TempData["Message"] = s != null ? "Сеанс видалено." : "Сеанс не знайдено.";
         return RedirectToPage();
     }
 
-    // Експорт у CSV: GET /Screenings?handler=Export
-    public IActionResult OnGetExport()
+    public async Task<IActionResult> OnGetExportAsync()
     {
         var sb = new StringBuilder();
-        sb.AppendLine("Id;Фільм;Зала;Дата і час;Ціна;Вільні місця;3D");
-        foreach (var s in Filtered())
-            sb.AppendLine($"{s.Id};{s.MovieTitle};{s.HallName};{s.StartTime:dd.MM.yyyy HH:mm};{s.TicketPrice:F2};{s.FreeSeats};{(s.Is3D ? "так" : "ні")}");
-        // UTF-8 з BOM, щоб Excel правильно показав кирилицю
+        sb.AppendLine("Id;Фільм;Зала;Дата і час;Ціна;Вільні місця");
+        foreach (var s in await Query().ToListAsync())
+            sb.AppendLine($"{s.Id};{s.MovieTitle};{s.Hall?.Name};{s.StartTime:dd.MM.yyyy HH:mm};{s.TicketPrice:F2};{s.FreeSeats}");
         var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
         return File(bytes, "text/csv; charset=utf-8", "screenings.csv");
     }

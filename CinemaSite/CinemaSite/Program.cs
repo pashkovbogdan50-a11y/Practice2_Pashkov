@@ -1,4 +1,6 @@
 using System.Globalization;
+using CinemaSite.Data;
+using Microsoft.EntityFrameworkCore;
 
 // Українські формати чисел і дат: N2 → «1 234,50», дата → «06.12.2026»
 var culture = new CultureInfo("uk-UA");
@@ -24,8 +26,18 @@ builder.Services.AddRazorPages()
         m.SetMissingBindRequiredValueAccessor(f => $"Не передано значення для «{f}».");
     });
 
+// Реєструємо контекст бази даних EF Core (SQL Server LocalDB, рядок підключення з appsettings.json).
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
 // Будуємо застосунок. Після цього рядка сервіси змінювати не можна – далі налаштовуємо конвеєр.
 var app = builder.Build();
+
+// Застосовуємо міграції та заповнюємо базу демонстраційними даними, якщо вона порожня.
+using (var scope = app.Services.CreateScope())
+{
+    DbInitializer.Seed(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+}
 
 // Власний middleware: вимірює час обробки кожного запиту і пише в журнал метод, шлях і код стану.
 app.Use(async (context, next) =>

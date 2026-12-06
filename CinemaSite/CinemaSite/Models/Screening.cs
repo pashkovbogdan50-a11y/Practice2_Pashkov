@@ -1,9 +1,10 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using CinemaSite.Validation;
 
 namespace CinemaSite.Models;
 
-/// <summary>Сеанс кінотеатру (варіант 14).</summary>
+/// <summary>Сеанс кінотеатру – основна сутність («багато»).</summary>
 public class Screening
 {
     public int Id { get; set; }
@@ -12,10 +13,6 @@ public class Screening
     [Required(ErrorMessage = "Поле «{0}» обов'язкове.")]
     [StringLength(200, MinimumLength = 1, ErrorMessage = "{0}: від {2} до {1} символів.")]
     public string MovieTitle { get; set; } = string.Empty;
-
-    [Display(Name = "Зала")]
-    [Required(ErrorMessage = "Оберіть значення поля «{0}».")]
-    public string HallName { get; set; } = string.Empty;
 
     [Display(Name = "Дата і час")]
     [Required(ErrorMessage = "Поле «{0}» обов'язкове.")]
@@ -26,6 +23,7 @@ public class Screening
     [Display(Name = "Ціна квитка, грн")]
     [Required(ErrorMessage = "Поле «{0}» обов'язкове.")]
     [Range(typeof(decimal), "50", "1000", ErrorMessage = "{0}: від {1} до {2}.")]
+    [Column(TypeName = "decimal(18,2)")]
     public decimal TicketPrice { get; set; }
 
     [Display(Name = "Вільних місць")]
@@ -33,9 +31,20 @@ public class Screening
     [Range(0, 500, ErrorMessage = "{0}: від {1} до {2}.")]
     public int FreeSeats { get; set; }
 
-    [Display(Name = "Формат 3D")]
-    public bool Is3D { get; set; }
+    /// <summary>Зовнішній ключ на залу.</summary>
+    [Display(Name = "Зала")]
+    [Range(1, int.MaxValue, ErrorMessage = "Оберіть залу.")]
+    public int HallId { get; set; }
+
+    /// <summary>Навігаційна властивість (може бути null, якщо зала не завантажена).</summary>
+    [Display(Name = "Зала")]
+    public Hall? Hall { get; set; }
+
+    /// <summary>Коли запис створено (друга міграція AddCreatedAt).</summary>
+    [Display(Name = "Створено")]
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
 
     /// <summary>Правило варіанта: FreeSeats = 0 – «Аншлаг».</summary>
+    [NotMapped]
     public bool IsSoldOut => FreeSeats == 0;
 }
