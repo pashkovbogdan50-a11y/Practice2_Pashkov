@@ -1,5 +1,7 @@
 using System.Globalization;
 using CinemaSite.Data;
+using CinemaSite.Options;
+using CinemaSite.Services;
 using Microsoft.EntityFrameworkCore;
 
 // Українські формати чисел і дат: N2 → «1 234,50», дата → «06.12.2026»
@@ -10,6 +12,10 @@ CultureInfo.DefaultThreadCurrentUICulture = culture;
 // Створюємо будівельник застосунку: він читає конфігурацію (appsettings.json, змінні середовища)
 // і містить колекцію сервісів для впровадження залежностей.
 var builder = WebApplication.CreateBuilder(args);
+
+// Під час запуску з вихідного коду (dotnet run) у Production статичні файли бібліотек беруться
+// з маніфесту збірки; без цього виклику сторінки були б без стилів. Після dotnet publish – не впливає.
+builder.WebHost.UseStaticWebAssets();
 
 // Реєструємо сервіси Razor Pages (пошук сторінок у папці Pages, тег-хелпери, прив'язка моделей).
 // Неявну перевірку [Required] для non-nullable рядків вимикаємо: правила задаємо самі (українською).
@@ -29,6 +35,23 @@ builder.Services.AddRazorPages()
 // Реєструємо контекст бази даних EF Core (SQL Server LocalDB, рядок підключення з appsettings.json).
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Налаштування з appsettings.json → строго типізовані класи (IOptions<T>).
+builder.Services.Configure<PagingOptions>(builder.Configuration.GetSection(PagingOptions.Section));
+builder.Services.Configure<CinemaOptions>(builder.Configuration.GetSection(CinemaOptions.Section));
+
+// Годинник як сервіс: у тестах його можна підмінити (продаж квитків залежить від часу).
+builder.Services.AddSingleton(TimeProvider.System);
+
+// Сервісний шар. Scoped – один екземпляр на HTTP-запит, як і в AppDbContext, який вони використовують.
+builder.Services.AddScoped<IScreeningService, ScreeningService>();
+builder.Services.AddScoped<IHallService, HallService>();
+
+// Демонстрація трьох часів життя сервісів (сторінка /Lifetime).
+builder.Services.AddTransient<ITransientOperation, Operation>();   // новий екземпляр щоразу
+builder.Services.AddScoped<IScopedOperation, Operation>();         // один на запит
+builder.Services.AddSingleton<ISingletonOperation, Operation>();   // один на весь застосунок
+builder.Services.AddTransient<OperationReporter>();
 
 // Будуємо застосунок. Після цього рядка сервіси змінювати не можна – далі налаштовуємо конвеєр.
 var app = builder.Build();
@@ -60,6 +83,10 @@ if (!app.Environment.IsDevelopment())
     // Додає заголовок HSTS: браузер надалі звертатиметься до сайту лише по HTTPS.
     app.UseHsts();
 }
+
+// Для відповідей 400–599 без тіла (наприклад, 404) повторно виконуємо запит до /StatusCode/{код}:
+// користувач бачить сторінку в стилі сайту, а код відповіді залишається справжнім (404, а не 200).
+app.UseStatusCodePagesWithReExecute("/StatusCode/{0}");
 
 // Перенаправляє запити з http:// на https:// (код 307 у розробці).
 app.UseHttpsRedirection();

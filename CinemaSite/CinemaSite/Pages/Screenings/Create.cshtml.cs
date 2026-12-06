@@ -1,16 +1,16 @@
-using CinemaSite.Data;
 using CinemaSite.Models;
+using CinemaSite.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 
 namespace CinemaSite.Pages.Screenings;
 
 public class CreateModel : PageModel
 {
-    private readonly AppDbContext _db;
-    public CreateModel(AppDbContext db) => _db = db;
+    private readonly IScreeningService _service;
+    private readonly IHallService _halls;
+    public CreateModel(IScreeningService service, IHallService halls) { _service = service; _halls = halls; }
 
     [BindProperty]
     public Screening Screening { get; set; } = new() { StartTime = DateTime.Today.AddDays(1).AddHours(19), TicketPrice = 150 };
@@ -19,21 +19,20 @@ public class CreateModel : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        if (ModelState.IsValid &&
-            await _db.Screenings.AnyAsync(s => s.HallId == Screening.HallId && s.StartTime == Screening.StartTime))
-            ModelState.AddModelError("Screening.StartTime", "У цій залі вже є сеанс на цей час.");
-
-        if (!ModelState.IsValid)
+        if (ModelState.IsValid)
         {
-            await LoadHallsAsync();
-            return Page();
+            var r = await _service.CreateAsync(Screening);
+            if (r.Ok)
+            {
+                TempData["Message"] = $"Сеанс «{Screening.MovieTitle}» додано.";
+                return RedirectToPage("Index");
+            }
+            ModelState.AddModelError(r.Field == null ? string.Empty : "Screening." + r.Field, r.Error!);
         }
-        _db.Screenings.Add(Screening);
-        await _db.SaveChangesAsync();
-        TempData["Message"] = $"Сеанс «{Screening.MovieTitle}» додано.";
-        return RedirectToPage("Index");
+        await LoadHallsAsync();
+        return Page();
     }
 
     private async Task LoadHallsAsync() =>
-        ViewData["HallOptions"] = new SelectList(await _db.Halls.OrderBy(h => h.Name).ToListAsync(), "Id", "Name", Screening.HallId);
+        ViewData["HallOptions"] = new SelectList(await _halls.GetAllAsync(), "Id", "Name", Screening.HallId);
 }

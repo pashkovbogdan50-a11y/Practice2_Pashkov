@@ -1,21 +1,29 @@
 using System.Text;
-using CinemaSite.Data;
 using CinemaSite.Infrastructure;
 using CinemaSite.Models;
+using CinemaSite.Options;
+using CinemaSite.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace CinemaSite.Pages.Screenings;
 
+// Сторінка лише збирає параметри і показує результат; запити до БД – у ScreeningService
 public class IndexModel : PageModel
 {
-    private readonly AppDbContext _db;
-    private readonly ILogger<IndexModel> _log;
-    public IndexModel(AppDbContext db, ILogger<IndexModel> log) { _db = db; _log = log; }
+    private readonly IScreeningService _screenings;
+    private readonly IHallService _halls;
+    private readonly PagingOptions _paging;
 
-    public static readonly int[] PageSizes = { 5, 10, 20 };
+    public IndexModel(IScreeningService screenings, IHallService halls, IOptions<PagingOptions> paging)
+    {
+        _screenings = screenings; _halls = halls; _paging = paging.Value;
+        PageSize = _paging.DefaultPageSize;
+    }
+
+    public int[] PageSizes => _paging.AllowedPageSizes;
 
     // ---- Параметри з рядка запиту (GET-форма фільтрів) ----
     [BindProperty(SupportsGet = true)] public string? Search { get; set; }
@@ -25,64 +33,33 @@ public class IndexModel : PageModel
     /// <summary>time, time_desc, price, price_desc</summary>
     [BindProperty(SupportsGet = true)] public string? Sort { get; set; }
     [BindProperty(SupportsGet = true)] public int PageIndex { get; set; } = 1;
-    [BindProperty(SupportsGet = true)] public int PageSize { get; set; } = 10;
+    [BindProperty(SupportsGet = true)] public int PageSize { get; set; }
     [BindProperty(SupportsGet = true)] public string? View { get; set; }
 
     public PaginatedList<Screening> Screenings { get; private set; } = new(new(), 0, 1, 10);
     public SelectList HallOptions { get; private set; } = default!;
     public string SqlText { get; private set; } = "";
-
-    // Підсумки по всіх знайдених (а не лише по поточній сторінці)
     public int TotalFreeSeats { get; private set; }
     public decimal AveragePrice { get; private set; }
     public int SoldOutCount { get; private set; }
 
     public bool HasFilter => !string.IsNullOrWhiteSpace(Search) || HallId != null || DateFrom != null || DateTo != null;
 
-    public async Task OnGetAsync(bool empty = false)
+    private ScreeningFilter Filter => new(Search, HallId, DateFrom, DateTo, Sort, PageIndex, PageSize);
+
+    public async Task OnGetAsync()
     {
-        if (!PageSizes.Contains(PageSize)) PageSize = 10;
-        HallOptions = new SelectList(await _db.Halls.AsNoTracking().OrderBy(h => h.Name).ToListAsync(), "Id", "Name", HallId);
+        if (!PageSizes.Contains(PageSize)) PageSize = _paging.DefaultPageSize;
+        HallOptions = new SelectList(await _halls.GetAllAsync(), "Id", "Name", HallId);
 
-        var q = Sorted(Filtered());
-        if (empty) q = q.Where(s => false);
-
-        // ToQueryString() показує SQL, який EF Core згенерує для запиту (без виконання)
-        SqlText = q.Skip((PageIndex - 1) * PageSize).Take(PageSize).ToQueryString();
-        _log.LogInformation("SQL списку сеансів:\n{Sql}", SqlText);
-
-        Screenings = await PaginatedList<Screening>.CreateAsync(q, PageIndex, PageSize);
-        PageIndex = Screenings.PageIndex;
-
-        // Агрегати рахує SQL Server (SUM, AVG, COUNT), а не C#
-        var f = empty ? Filtered().Where(s => false) : Filtered();
-        TotalFreeSeats = await f.SumAsync(s => (int?)s.FreeSeats) ?? 0;
-        AveragePrice = await f.AverageAsync(s => (decimal?)s.TicketPrice) ?? 0m;
-        SoldOutCount = await f.CountAsync(s => s.FreeSeats == 0);
+        var page = await _screenings.GetPageAsync(Filter);
+        Screenings = page.Items;
+        PageIndex = page.Items.PageIndex;
+        TotalFreeSeats = page.TotalFreeSeats;
+        AveragePrice = page.AveragePrice;
+        SoldOutCount = page.SoldOutCount;
+        SqlText = page.Sql;
     }
-
-    // Фільтри накладаються ланцюжком Where → один WHERE … AND … у SQL
-    private IQueryable<Screening> Filtered()
-    {
-        var q = _db.Screenings.Include(s => s.Hall).AsNoTracking();
-        if (!string.IsNullOrWhiteSpace(Search))
-            q = q.Where(s => s.MovieTitle.Contains(Search.Trim()));
-        if (HallId is int hid)
-            q = q.Where(s => s.HallId == hid);
-        if (DateFrom is DateTime from)
-            q = q.Where(s => s.StartTime >= from.Date);
-        if (DateTo is DateTime to)
-            q = q.Where(s => s.StartTime < to.Date.AddDays(1));     // включно з усім днем «до»
-        return q;
-    }
-
-    private IQueryable<Screening> Sorted(IQueryable<Screening> q) => Sort switch
-    {
-        "time_desc"  => q.OrderByDescending(s => s.StartTime),
-        "price"      => q.OrderBy(s => s.TicketPrice).ThenBy(s => s.StartTime),
-        "price_desc" => q.OrderByDescending(s => s.TicketPrice).ThenBy(s => s.StartTime),
-        _            => q.OrderBy(s => s.StartTime),
-    };
 
     /// <summary>Поточні параметри для посилань (сортування, сторінки, подання).</summary>
     public Dictionary<string, string> RouteWith(string key, string? value)
@@ -111,7 +88,7 @@ public class IndexModel : PageModel
     {
         var sb = new StringBuilder();
         sb.AppendLine("Id;Фільм;Зала;Дата і час;Ціна;Вільні місця");
-        foreach (var s in await Sorted(Filtered()).ToListAsync())
+        foreach (var s in await _screenings.GetAllAsync(Filter))
             sb.AppendLine($"{s.Id};{s.MovieTitle};{s.Hall?.Name};{s.StartTime:dd.MM.yyyy HH:mm};{s.TicketPrice:F2};{s.FreeSeats}");
         var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
         return File(bytes, "text/csv; charset=utf-8", "screenings.csv");

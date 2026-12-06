@@ -157,7 +157,7 @@ else
         </nav>
         <div class="small text-secondary">
             Сторінка @list.PageIndex з @list.TotalPages · показувати по
-            @foreach (var size in CinemaSite.Pages.Screenings.IndexModel.PageSizes)
+            @foreach (var size in Model.PageSizes)
             {
                 if (size == Model.PageSize) { <b class="mx-1">@size</b> }
                 else { <a class="mx-1" asp-all-route-data='@(Model.RouteWith("PageSize", size.ToString()))'>@size</a> }

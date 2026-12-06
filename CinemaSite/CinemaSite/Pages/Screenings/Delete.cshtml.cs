@@ -1,23 +1,21 @@
-using CinemaSite.Data;
 using CinemaSite.Models;
+using CinemaSite.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 
 namespace CinemaSite.Pages.Screenings;
 
-// Основу згенеровано: dotnet aspnet-codegenerator razorpage -m Screening -dc AppDbContext -udl
-// Доопрацьовано: Include(Hall), повідомлення TempData, обробка помилки бази.
+// Основу згенеровано scaffolding'ом; доопрацьовано: сервіс, TempData, обробка помилок
 public class DeleteModel : PageModel
 {
-    private readonly AppDbContext _db;
-    public DeleteModel(AppDbContext db) => _db = db;
+    private readonly IScreeningService _service;
+    public DeleteModel(IScreeningService service) => _service = service;
 
     public Screening Screening { get; set; } = default!;
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
-        var s = await _db.Screenings.Include(x => x.Hall).AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+        var s = await _service.GetAsync(id);
         if (s == null) return NotFound();
         Screening = s;
         return Page();
@@ -25,23 +23,10 @@ public class DeleteModel : PageModel
 
     public async Task<IActionResult> OnPostAsync(int id)
     {
-        var s = await _db.Screenings.FindAsync(id);
-        if (s == null)
-        {
-            // Запис уже видалив хтось інший – не падаємо, а повідомляємо
-            TempData["Error"] = "Сеанс не знайдено: можливо, його вже видалено.";
-            return RedirectToPage("Index");
-        }
-        try
-        {
-            _db.Screenings.Remove(s);
-            await _db.SaveChangesAsync();
-            TempData["Message"] = $"Сеанс «{s.MovieTitle}» ({s.StartTime:dd.MM.yyyy HH:mm}) видалено.";
-        }
-        catch (DbUpdateException)
-        {
-            TempData["Error"] = "Не вдалося видалити сеанс через помилку бази даних.";
-        }
+        var s = await _service.GetAsync(id);
+        var r = await _service.DeleteAsync(id);
+        if (r.Ok) TempData["Message"] = $"Сеанс «{s?.MovieTitle}» ({s?.StartTime:dd.MM.yyyy HH:mm}) видалено.";
+        else TempData["Error"] = r.Error;
         return RedirectToPage("Index");
     }
 }

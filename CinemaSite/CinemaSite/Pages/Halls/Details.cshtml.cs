@@ -1,23 +1,20 @@
-using CinemaSite.Data;
 using CinemaSite.Models;
+using CinemaSite.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 
 namespace CinemaSite.Pages.Halls;
 
 public class DetailsModel : PageModel
 {
-    private readonly AppDbContext _db;
-    public DetailsModel(AppDbContext db) => _db = db;
+    private readonly IHallService _halls;
+    public DetailsModel(IHallService halls) => _halls = halls;
 
     public Hall Hall { get; set; } = default!;
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
-        // Include завантажує сеанси зали одним запитом (зв'язок «один-до-багатьох»)
-        var h = await _db.Halls.Include(x => x.Screenings.OrderBy(s => s.StartTime))
-                               .AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+        var h = await _halls.GetWithScreeningsAsync(id);   // Include сеансів зали
         if (h == null) return NotFound();
         Hall = h;
         return Page();

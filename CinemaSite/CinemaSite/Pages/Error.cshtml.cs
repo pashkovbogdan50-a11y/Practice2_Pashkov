@@ -22,6 +22,9 @@ public class ErrorModel : PageModel
     public void OnGet()
     {
         RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
+        var ex = HttpContext.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerPathFeature>();
+        if (ex != null)
+            _logger.LogError(ex.Error, "Необроблений виняток на {Path}, запит {RequestId}", ex.Path, RequestId);
     }
 }
 

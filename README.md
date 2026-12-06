@@ -30,3 +30,33 @@ dotnet run --launch-profile http
 | `/Contacts` | Pages/Contacts | Контакти |
 | `/ping` | `app.MapGet` | Перевірка роботи сервера |
 | `/MyTickets` | Pages/MyTickets | Мої квитки (день 10) |
+
+## Дні 6–8 — база даних
+- EF Core 9 + SQL Server LocalDB, база `CinemaSiteDb` (рядок підключення в `appsettings.json`).
+- Міграції: `InitialCreate`, `AddCreatedAt`, `AddRowVersion` (папка `Migrations`). Створити базу: `dotnet ef database update`.
+- CRUD для сеансів і зал (основа — `dotnet aspnet-codegenerator razorpage`), RowVersion для конфліктів редагування.
+- Пошук, фільтри (зала, дата від–до), сортування, пагінація, сторінка `/Stats`.
+
+## День 9 — структура проєкту
+```
+CinemaSite/
+├─ Program.cs            реєстрація сервісів (DI) і конвеєр middleware
+├─ appsettings*.json     рядок підключення, Paging, Cinema, рівні журналювання
+├─ Data/                 AppDbContext (Fluent API, HasData), DbInitializer
+├─ Migrations/           міграції EF Core
+├─ Models/               Hall, Screening (атрибути перевірки)
+├─ Validation/           NotInPastAttribute
+├─ Options/              PagingOptions, CinemaOptions (IOptions<T>)
+├─ Infrastructure/       PaginatedList<T>
+├─ Services/             IScreeningService/ScreeningService, IHallService/HallService,
+│                        ServiceResult, демонстрація часу життя сервісів
+├─ Pages/                Razor Pages: Screenings/*, Halls/*, Stats, Lifetime, StatusCode, Error …
+└─ wwwroot/              css, js, бібліотеки (Bootstrap, jQuery Validation)
+```
+Сторінки не звертаються до `AppDbContext` напряму — лише через інтерфейси сервісів (`AddScoped`).
+
+**Параметр варіанта:** `Cinema:SalesCloseMinutes` (за замовчуванням 30) — за скільки хвилин до початку
+сеансу закривається продаж квитків. Можна змінити без перекомпіляції, наприклад змінною середовища
+`Cinema__SalesCloseMinutes=10`.
+
+Сторінки помилок: `/StatusCode/{code}` (404 тощо, `UseStatusCodePagesWithReExecute`), `/Error` (500 у Production).

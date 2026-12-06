@@ -13,11 +13,16 @@
             <dt class="col-sm-4">Дата і час</dt>    <dd class="col-sm-8">@Model.Screening.StartTime.ToString("dd.MM.yyyy HH:mm")</dd>
             <dt class="col-sm-4">Ціна квитка</dt>   <dd class="col-sm-8">@Model.Screening.TicketPrice.ToString("N2") грн</dd>
             <dt class="col-sm-4">Вільних місць</dt> <dd class="col-sm-8">@Model.Screening.FreeSeats</dd>
+            <dt class="col-sm-4">Продаж квитків</dt>
+            <dd class="col-sm-8">
+                @if (Model.SaleOpen) { <span class="text-success">відкрито до @Model.SalesCloseAt.ToString("dd.MM HH:mm")</span> }
+                else { <span class="badge text-bg-secondary">Продаж закрито</span> }
+            </dd>
             <dt class="col-sm-4">Формат</dt>        <dd class="col-sm-8">@(Model.Screening.Hall?.Is3D == true ? "3D" : "2D")</dd>
         </dl>
     </div>
 </div>
 <form method="post" asp-page-handler="Buy" asp-route-id="@Model.Screening.Id" class="d-inline">
-    <button type="submit" class="btn btn-danger" disabled="@Model.Screening.IsSoldOut">Купити квиток</button>
+    <button type="submit" class="btn btn-danger" disabled="@(Model.Screening.IsSoldOut || !Model.SaleOpen)">Купити квиток</button>
 </form>
 <a asp-page="Index" class="btn btn-outline-secondary">До списку</a>

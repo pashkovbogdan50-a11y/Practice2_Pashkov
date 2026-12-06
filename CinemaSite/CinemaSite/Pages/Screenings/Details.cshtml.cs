@@ -1,39 +1,35 @@
-using CinemaSite.Data;
 using CinemaSite.Models;
+using CinemaSite.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 
 namespace CinemaSite.Pages.Screenings;
 
 public class DetailsModel : PageModel
 {
-    private readonly AppDbContext _db;
-    public DetailsModel(AppDbContext db) => _db = db;
+    private readonly IScreeningService _service;
+    public DetailsModel(IScreeningService service) => _service = service;
 
     public Screening Screening { get; private set; } = default!;
+    public bool SaleOpen { get; private set; }
+    public DateTime SalesCloseAt { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
-        var s = await _db.Screenings.Include(x => x.Hall).AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+        var s = await _service.GetAsync(id);
         if (s == null) return NotFound();
         Screening = s;
+        SaleOpen = _service.IsSaleOpen(s);
+        SalesCloseAt = _service.SalesCloseAt(s);
         return Page();
     }
 
-    // Іменований обробник варіанта 14: купівля квитка зменшує FreeSeats на 1
+    // Іменований обробник: купівля квитка (правила – у сервісі)
     public async Task<IActionResult> OnPostBuyAsync(int id)
     {
-        var s = await _db.Screenings.FindAsync(id);
-        if (s == null) return NotFound();
-        if (s.FreeSeats <= 0)
-            TempData["Error"] = "Вільних місць немає – аншлаг.";
-        else
-        {
-            s.FreeSeats--;
-            await _db.SaveChangesAsync();
-            TempData["Message"] = $"Квиток куплено. Залишилось місць: {s.FreeSeats}.";
-        }
+        var r = await _service.BuyTicketAsync(id);
+        if (r.Ok) TempData["Message"] = "Квиток куплено.";
+        else TempData["Error"] = r.Error;
         return RedirectToPage(new { id });
     }
 }

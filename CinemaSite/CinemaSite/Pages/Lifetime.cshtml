@@ -1,0 +1,18 @@
+@page
+@model CinemaSite.Pages.LifetimeModel
+@{
+    ViewData["Title"] = "Час життя сервісів";
+    string Same(string a, string b) => a == b ? "однакові" : "різні";
+}
+<h1 class="h3 mb-3">Час життя сервісів (DI)</h1>
+<p class="text-secondary">Оновіть сторінку (F5): Transient і Scoped отримають нові Id, Singleton залишиться тим самим.</p>
+<div class="table-responsive" style="max-width:760px">
+    <table class="table align-middle">
+        <thead><tr><th>Реєстрація</th><th>У сторінці</th><th>В OperationReporter</th><th>У межах запиту</th></tr></thead>
+        <tbody>
+            <tr><td><code>AddTransient</code></td><td><code>@Model.Transient.Id</code></td><td><code>@Model.Reporter.Transient.Id</code></td><td>@Same(Model.Transient.Id, Model.Reporter.Transient.Id)</td></tr>
+            <tr><td><code>AddScoped</code></td><td><code>@Model.Scoped.Id</code></td><td><code>@Model.Reporter.Scoped.Id</code></td><td>@Same(Model.Scoped.Id, Model.Reporter.Scoped.Id)</td></tr>
+            <tr><td><code>AddSingleton</code></td><td><code>@Model.Singleton.Id</code></td><td><code>@Model.Reporter.Singleton.Id</code></td><td>@Same(Model.Singleton.Id, Model.Reporter.Singleton.Id)</td></tr>
+        </tbody>
+    </table>
+</div>

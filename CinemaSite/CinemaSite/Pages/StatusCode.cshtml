@@ -1,0 +1,16 @@
+@page "{code:int}"
+@model CinemaSite.Pages.StatusCodeModel
+@{
+    ViewData["Title"] = Model.Message.Title;
+}
+<div class="text-center py-5">
+    <div class="display-1 fw-bold text-danger">@Model.Code</div>
+    <h1 class="h3">@Model.Message.Title</h1>
+    <p class="text-secondary">@Model.Message.Text</p>
+    @if (!string.IsNullOrEmpty(Model.OriginalPath))
+    {
+        <p class="small text-secondary">Адреса: <code>@Model.OriginalPath</code></p>
+    }
+    <a asp-page="/Screenings/Index" class="btn btn-danger"><i class="bi bi-ticket-perforated"></i> До розкладу сеансів</a>
+    <a asp-page="/Index" class="btn btn-outline-light">На головну</a>
+</div>
