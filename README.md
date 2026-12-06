@@ -75,3 +75,26 @@ dotnet user-secrets set "AdminUser:Email" "admin@zoryanyi.test"
 dotnet user-secrets set "AdminUser:Password" "<ваш пароль>"
 ```
 Під час запуску застосунок створить ролі та адміністратора (див. `DbInitializer.SeedIdentityAsync`).
+
+## День 11 — тестування та публікація
+- Тест-кейси: [`docs/ТестКейси.md`](docs/ТестКейси.md) — 20 із 20 пройдено на опублікованій версії.
+- Публікація (потрібен .NET 9 Runtime на сервері):
+  ```
+  cd CinemaSite/CinemaSite
+  dotnet publish -c Release -o ../../publish
+  ```
+- Запуск опублікованої версії на порту 5050 у Production (PowerShell):
+  ```
+  cd publish
+  $env:ASPNETCORE_ENVIRONMENT="Production"; $env:ASPNETCORE_URLS="http://localhost:5050"
+  .\CinemaSite.exe
+  ```
+- Автономна публікація (runtime усередині, .NET на сервері не потрібен):
+  `dotnet publish -c Release -r win-x64 --self-contained true -o ../../publish-sc`
+
+| Варіант | Файлів | Розмір |
+|---|---|---|
+| framework-dependent (`publish`) | 439 | 44,0 МБ |
+| self-contained (`publish-sc`) | 738 | 141,3 МБ |
+
+Версія **v1.0** позначена тегом Git.
