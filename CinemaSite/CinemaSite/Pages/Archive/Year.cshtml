@@ -1,0 +1,7 @@
+@page "{year:int:range(2000,2030)}"
+@model CinemaSite.Pages.Archive.YearModel
+@{
+    ViewData["Title"] = "Архів " + Model.Year;
+}
+<h1>Архів сеансів за @Model.Year рік</h1>
+<p>Обмеження маршруту <code>{year:int:range(2000,2030)}</code>: для років поза діапазоном – код 404.</p>

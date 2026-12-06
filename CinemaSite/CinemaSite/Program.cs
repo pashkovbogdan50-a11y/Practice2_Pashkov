@@ -1,0 +1,53 @@
+// Створюємо будівельник застосунку: він читає конфігурацію (appsettings.json, змінні середовища)
+// і містить колекцію сервісів для впровадження залежностей.
+var builder = WebApplication.CreateBuilder(args);
+
+// Реєструємо сервіси Razor Pages (пошук сторінок у папці Pages, тег-хелпери, прив'язка моделей).
+builder.Services.AddRazorPages();
+
+// Будуємо застосунок. Після цього рядка сервіси змінювати не можна – далі налаштовуємо конвеєр.
+var app = builder.Build();
+
+// Власний middleware: вимірює час обробки кожного запиту і пише в журнал метод, шлях і код стану.
+app.Use(async (context, next) =>
+{
+    // Запускаємо секундомір до передавання запиту далі по конвеєру.
+    var sw = System.Diagnostics.Stopwatch.StartNew();
+    // Передаємо запит наступному компоненту (сторінки, статичні файли тощо).
+    await next(context);
+    // Після повернення відповіді записуємо результат у журнал.
+    app.Logger.LogInformation("{Method} {Path} -> {Status} ({Ms} мс)",
+        context.Request.Method, context.Request.Path,
+        context.Response.StatusCode, sw.ElapsedMilliseconds);
+});
+
+// Поза середовищем розробки (Production) показуємо дружню сторінку помилки /Error
+if (!app.Environment.IsDevelopment())
+{
+    // Перехоплює винятки і повторно виконує запит до сторінки /Error.
+    app.UseExceptionHandler("/Error");
+    // Додає заголовок HSTS: браузер надалі звертатиметься до сайту лише по HTTPS.
+    app.UseHsts();
+}
+
+// Перенаправляє запити з http:// на https:// (код 307 у розробці).
+app.UseHttpsRedirection();
+
+// Вмикає маршрутизацію: визначає, яка кінцева точка (сторінка) відповідає URL.
+app.UseRouting();
+
+// Перевіряє права доступу до кінцевої точки (поки правил немає).
+app.UseAuthorization();
+
+// Віддає статичні файли з wwwroot (CSS, JS, бібліотеки) з підтримкою кешування.
+app.MapStaticAssets();
+
+// Підключає всі сторінки Razor як кінцеві точки маршрутизації.
+app.MapRazorPages()
+   .WithStaticAssets();
+
+// Проста кінцева точка без сторінки: перевірка, що сервер працює.
+app.MapGet("/ping", () => $"pong {DateTime.Now:HH:mm:ss}");
+
+// Запускаємо веб-сервер Kestrel і починаємо обробляти запити.
+app.Run();

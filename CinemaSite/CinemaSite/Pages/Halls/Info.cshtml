@@ -1,0 +1,16 @@
+@page "{hall?}"
+@model CinemaSite.Pages.Halls.InfoModel
+@{
+    ViewData["Title"] = "Зали";
+}
+<h1>Зали кінотеатру</h1>
+@if (Model.Hall is null)
+{
+    <p>Вкажіть назву зали в адресі, наприклад:
+        <a asp-page="/Halls/Info" asp-route-hall="IMAX">/Halls/Info/IMAX</a> або
+        <a asp-page="/Halls/Info" asp-route-hall="VIP">/Halls/Info/VIP</a>.</p>
+}
+else
+{
+    <p class="lead">Інформація про: <strong>@Model.Hall</strong></p>
+}
