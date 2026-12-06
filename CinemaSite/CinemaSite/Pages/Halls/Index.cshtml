@@ -3,18 +3,26 @@
 @{
     ViewData["Title"] = "Зали";
 }
-<h1 class="h3 mb-3">Зали кінотеатру</h1>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Зали кінотеатру</h1>
+    <a asp-page="Create" class="btn btn-danger btn-sm">+ Додати залу</a>
+</div>
 <div class="table-responsive">
     <table class="table table-striped table-hover align-middle">
-        <thead><tr><th>Зала</th><th class="text-end">Місць</th><th>3D</th><th class="text-end">Сеансів</th></tr></thead>
+        <thead><tr><th>Зала</th><th class="text-end">Місць</th><th>3D</th><th class="text-end">Сеансів</th><th class="text-end">Дії</th></tr></thead>
         <tbody>
         @foreach (var h in Model.Rows)
         {
             <tr>
-                <td><a asp-page="/Halls/Info" asp-route-hall="@h.Name">@h.Name</a></td>
+                <td><a asp-page="Details" asp-route-id="@h.Id">@h.Name</a></td>
                 <td class="text-end">@h.Seats</td>
                 <td>@(h.Is3D ? "так" : "ні")</td>
                 <td class="text-end">@h.ScreeningCount</td>
+                <td class="text-end text-nowrap">
+                    <a asp-page="Details" asp-route-id="@h.Id" class="btn btn-sm btn-outline-light">Деталі</a>
+                    <a asp-page="Edit" asp-route-id="@h.Id" class="btn btn-sm btn-outline-light">Змінити</a>
+                    <a asp-page="Delete" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger">Видалити</a>
+                </td>
             </tr>
         }
         </tbody>

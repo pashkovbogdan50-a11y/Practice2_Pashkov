@@ -1,0 +1,17 @@
+@model Hall
+@* Спільні поля для Halls/Create і Halls/Edit (згенеровані поля, перекладені й оформлені) *@
+<input type="hidden" asp-for="Id" />
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label> <span class="text-danger">*</span>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Seats" class="form-label"></label> <span class="text-danger">*</span>
+    <input asp-for="Seats" class="form-control" />
+    <span asp-validation-for="Seats" class="text-danger small"></span>
+</div>
+<div class="form-check mb-3">
+    <input asp-for="Is3D" class="form-check-input" />
+    <label asp-for="Is3D" class="form-check-label"></label>
+</div>

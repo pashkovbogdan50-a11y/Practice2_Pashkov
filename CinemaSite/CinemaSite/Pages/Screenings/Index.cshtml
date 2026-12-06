@@ -90,10 +90,7 @@ else
                     <td class="text-end text-nowrap">
                         <a asp-page="Details" asp-route-id="@s.Id" class="btn btn-sm btn-outline-light">Деталі</a>
                         <a asp-page="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-light">Змінити</a>
-                        <form method="post" asp-page-handler="Delete" asp-route-id="@s.Id" class="d-inline"
-                              onsubmit="return confirm('Видалити сеанс?');">
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
-                        </form>
+                        <a asp-page="Delete" asp-route-id="@s.Id" class="btn btn-sm btn-outline-danger">Видалити</a>
                     </td>
                 </tr>
             }

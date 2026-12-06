@@ -1,0 +1,32 @@
+@page "{id:int}"
+@model CinemaSite.Pages.Halls.DetailsModel
+@{
+    ViewData["Title"] = Model.Hall.Name;
+}
+<h1 class="h3">@Model.Hall.Name @if (Model.Hall.Is3D) { <span class="badge text-bg-secondary align-middle">3D</span> }</h1>
+<p class="text-secondary">Місць у залі: @Model.Hall.Seats · Сеансів: @Model.Hall.Screenings.Count</p>
+@if (Model.Hall.Screenings.Count == 0)
+{
+    <div class="alert alert-secondary">У цій залі поки немає сеансів.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>Фільм</th><th>Дата і час</th><th class="text-end">Ціна</th><th class="text-end">Вільні місця</th></tr></thead>
+            <tbody>
+            @foreach (var s in Model.Hall.Screenings)
+            {
+                <tr class="@(s.IsSoldOut ? "table-danger" : "")">
+                    <td><a asp-page="/Screenings/Details" asp-route-id="@s.Id">@s.MovieTitle</a></td>
+                    <td>@s.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td class="text-end">@s.TicketPrice.ToString("N2") грн</td>
+                    <td class="text-end">@if (s.IsSoldOut) { <span class="badge text-bg-danger">Аншлаг</span> } else { @s.FreeSeats }</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+<a asp-page="Edit" asp-route-id="@Model.Hall.Id" class="btn btn-outline-light">Змінити</a>
+<a asp-page="Index" class="btn btn-outline-secondary">До списку зал</a>

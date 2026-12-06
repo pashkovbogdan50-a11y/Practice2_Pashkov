@@ -17,6 +17,7 @@ public class Screening
     [Display(Name = "Дата і час")]
     [Required(ErrorMessage = "Поле «{0}» обов'язкове.")]
     [DataType(DataType.DateTime)]
+    [DisplayFormat(DataFormatString = "{0:dd.MM.yyyy HH:mm}")]
     [NotInPast(ErrorMessage = "{0} не може бути в минулому.")]
     public DateTime StartTime { get; set; }
 
@@ -24,6 +25,7 @@ public class Screening
     [Required(ErrorMessage = "Поле «{0}» обов'язкове.")]
     [Range(typeof(decimal), "50", "1000", ErrorMessage = "{0}: від {1} до {2}.")]
     [Column(TypeName = "decimal(18,2)")]
+    [DisplayFormat(DataFormatString = "{0:N2} грн")]
     public decimal TicketPrice { get; set; }
 
     [Display(Name = "Вільних місць")]
@@ -42,7 +44,13 @@ public class Screening
 
     /// <summary>Коли запис створено (друга міграція AddCreatedAt).</summary>
     [Display(Name = "Створено")]
+    [DisplayFormat(DataFormatString = "{0:dd.MM.yyyy HH:mm}")]
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    /// <summary>Маркер версії рядка (rowversion) для оптимістичної конкуренції:
+    /// SQL Server змінює його при кожному UPDATE, EF Core додає його у WHERE.</summary>
+    [Timestamp]
+    public byte[]? RowVersion { get; set; }
 
     /// <summary>Правило варіанта: FreeSeats = 0 – «Аншлаг».</summary>
     [NotMapped]

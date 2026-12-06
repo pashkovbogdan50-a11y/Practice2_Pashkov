@@ -38,18 +38,6 @@ public class IndexModel : PageModel
         return q.OrderBy(s => s.StartTime);
     }
 
-    public async Task<IActionResult> OnPostDeleteAsync(int id)
-    {
-        var s = await _db.Screenings.FindAsync(id);
-        if (s != null)
-        {
-            _db.Screenings.Remove(s);
-            await _db.SaveChangesAsync();
-        }
-        TempData["Message"] = s != null ? "Сеанс видалено." : "Сеанс не знайдено.";
-        return RedirectToPage();
-    }
-
     public async Task<IActionResult> OnGetExportAsync()
     {
         var sb = new StringBuilder();

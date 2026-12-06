@@ -1,0 +1,32 @@
+@page "{id:int}"
+@model CinemaSite.Pages.Screenings.DeleteModel
+@{
+    ViewData["Title"] = "Видалення сеансу";
+}
+<h1 class="h3 mb-3">Видалення сеансу</h1>
+<div class="alert alert-warning" style="max-width:620px">
+    <i class="bi bi-exclamation-triangle"></i>
+    Ви дійсно хочете видалити цей сеанс? Дію <b>не можна скасувати</b>.
+</div>
+<div class="card mb-3" style="max-width:620px">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Screening.MovieTitle)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.Screening.MovieTitle)</dd>
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Screening.Hall)</dt>
+            <dd class="col-sm-8">@Model.Screening.Hall?.Name</dd>
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Screening.StartTime)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.Screening.StartTime)</dd>
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Screening.TicketPrice)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.Screening.TicketPrice)</dd>
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Screening.FreeSeats)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.Screening.FreeSeats)</dd>
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Screening.CreatedAt)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.Screening.CreatedAt)</dd>
+        </dl>
+    </div>
+</div>
+<form method="post">
+    <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Так, видалити</button>
+    <a asp-page="Index" class="btn btn-outline-secondary">Скасувати</a>
+</form>

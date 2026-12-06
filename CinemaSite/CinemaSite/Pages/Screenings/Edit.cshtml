@@ -8,7 +8,15 @@
     <div class="card-body">
         <form method="post" novalidate>
             <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            @if (Model.DbValues is { } d)
+            {
+                <div class="alert alert-secondary small">
+                    <b>Зараз у базі:</b> @d.MovieTitle · @d.Hall?.Name ·
+                    @d.StartTime.ToString("dd.MM.yyyy HH:mm") · @d.TicketPrice.ToString("N2") грн · вільних @d.FreeSeats
+                </div>
+            }
             <partial name="_Form" for="Screening" />
+            <input type="hidden" asp-for="Screening.RowVersion" />
             <button type="submit" class="btn btn-danger">Зберегти</button>
             <a asp-page="Index" class="btn btn-link">Скасувати</a>
         </form>

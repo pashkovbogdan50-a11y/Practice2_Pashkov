@@ -1,0 +1,17 @@
+@page
+@model CinemaSite.Pages.Halls.CreateModel
+@{
+    ViewData["Title"] = "Нова зала";
+}
+<h1 class="h3 mb-3">Нова зала</h1>
+<div class="card" style="max-width:520px">
+    <div class="card-body">
+        <form method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <partial name="_HallForm" for="Hall" />
+            <button type="submit" class="btn btn-danger">Додати</button>
+            <a asp-page="Index" class="btn btn-link">Скасувати</a>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
