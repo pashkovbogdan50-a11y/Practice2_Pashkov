@@ -1,0 +1,45 @@
+@page
+@model CinemaSite.Pages.Screenings.CreateModel
+@{
+    ViewData["Title"] = "Новий сеанс";
+}
+<h1 class="h3 mb-3">Новий сеанс</h1>
+<div class="card" style="max-width:720px">
+    <div class="card-body">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="mb-3">
+                <label asp-for="Screening.MovieTitle" class="form-label">Назва фільму</label>
+                <input asp-for="Screening.MovieTitle" class="form-control" />
+                <span asp-validation-for="Screening.MovieTitle" class="text-danger small"></span>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Screening.HallName" class="form-label">Зала</label>
+                    <select asp-for="Screening.HallName" asp-items="@(new SelectList(Model.Halls))" class="form-select"></select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Screening.StartTime" class="form-label">Дата і час</label>
+                    <input asp-for="Screening.StartTime" type="datetime-local" class="form-control" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Screening.TicketPrice" class="form-label">Ціна, грн</label>
+                    <input asp-for="Screening.TicketPrice" class="form-control" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Screening.FreeSeats" class="form-label">Вільних місць</label>
+                    <input asp-for="Screening.FreeSeats" class="form-control" />
+                    <span asp-validation-for="Screening.FreeSeats" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4 mb-3 d-flex align-items-end">
+                    <div class="form-check">
+                        <input asp-for="Screening.Is3D" class="form-check-input" />
+                        <label asp-for="Screening.Is3D" class="form-check-label">3D</label>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-danger">Зберегти</button>
+            <a asp-page="Index" class="btn btn-link">Скасувати</a>
+        </form>
+    </div>
+</div>

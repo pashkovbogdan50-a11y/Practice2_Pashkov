@@ -16,15 +16,22 @@
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h2 class="h5 mb-0">Усього сеансів: @Model.Screenings.Count</h2>
-    <div class="btn-group" role="group" aria-label="Подання">
-        <a class="btn btn-sm btn-outline-secondary @(view == "table" ? "active" : "")" asp-route-view="table">
-            Таблиця
-        </a>
-        <a class="btn btn-sm btn-outline-secondary @(view == "cards" ? "active" : "")" asp-route-view="cards">
-            Картки
-        </a>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-page="Create" class="btn btn-sm btn-danger">+ Додати сеанс</a>
+        <a asp-page-handler="Export" asp-route-search="@Model.Search" class="btn btn-sm btn-outline-secondary">CSV</a>
+        <div class="btn-group" role="group" aria-label="Подання">
+            <a class="btn btn-sm btn-outline-secondary @(view == "table" ? "active" : "")" asp-route-view="table" asp-route-search="@Model.Search">Таблиця</a>
+            <a class="btn btn-sm btn-outline-secondary @(view == "cards" ? "active" : "")" asp-route-view="cards" asp-route-search="@Model.Search">Картки</a>
+        </div>
     </div>
 </div>
+
+<form method="get" class="d-flex gap-2 mb-3" style="max-width:480px">
+    <input type="hidden" name="view" value="@view" />
+    <input asp-for="Search" class="form-control form-control-sm" placeholder="Пошук за назвою фільму" />
+    <button class="btn btn-sm btn-outline-light" type="submit">Знайти</button>
+    <a asp-page="Index" class="btn btn-sm btn-link">Скинути</a>
+</form>
 
 @if (Model.Screenings.Count == 0)
 {
@@ -54,6 +61,7 @@ else
                     <th>Час</th>
                     <th class="text-end">Ціна, ₴</th>
                     <th class="text-end">Вільні місця</th>
+                    <th class="text-end">Дії</th>
                 </tr>
             </thead>
             <tbody>
@@ -79,6 +87,13 @@ else
                             @s.FreeSeats
                         }
                     </td>
+                    <td class="text-end text-nowrap">
+                        <a asp-page="Details" asp-route-id="@s.Id" class="btn btn-sm btn-outline-light">Деталі</a>
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@s.Id" class="d-inline"
+                              onsubmit="return confirm('Видалити сеанс?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                        </form>
+                    </td>
                 </tr>
             }
             </tbody>
@@ -87,6 +102,7 @@ else
                     <td colspan="5">Разом сеансів: @Model.Screenings.Count (з них аншлаг: @Model.SoldOutCount)</td>
                     <td class="text-end">сер. @Model.AveragePrice.ToString("N2")</td>
                     <td class="text-end">@Model.TotalFreeSeats</td>
+                    <td></td>
                 </tr>
             </tfoot>
         </table>

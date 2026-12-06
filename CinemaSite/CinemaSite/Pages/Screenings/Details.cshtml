@@ -1,0 +1,23 @@
+@page "{id:int}"
+@model CinemaSite.Pages.Screenings.DetailsModel
+@{
+    ViewData["Title"] = Model.Screening.MovieTitle;
+}
+<h1 class="h3">@Model.Screening.MovieTitle
+    @if (Model.Screening.IsSoldOut) { <span class="badge text-bg-danger align-middle">Аншлаг</span> }
+</h1>
+<div class="card mb-3" style="max-width:620px">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Зала</dt>          <dd class="col-sm-8">@Model.Screening.HallName</dd>
+            <dt class="col-sm-4">Дата і час</dt>    <dd class="col-sm-8">@Model.Screening.StartTime.ToString("dd.MM.yyyy HH:mm")</dd>
+            <dt class="col-sm-4">Ціна квитка</dt>   <dd class="col-sm-8">@Model.Screening.TicketPrice.ToString("N2") грн</dd>
+            <dt class="col-sm-4">Вільних місць</dt> <dd class="col-sm-8">@Model.Screening.FreeSeats</dd>
+            <dt class="col-sm-4">Формат</dt>        <dd class="col-sm-8">@(Model.Screening.Is3D ? "3D" : "2D")</dd>
+        </dl>
+    </div>
+</div>
+<form method="post" asp-page-handler="Buy" asp-route-id="@Model.Screening.Id" class="d-inline">
+    <button type="submit" class="btn btn-danger" disabled="@Model.Screening.IsSoldOut">Купити квиток</button>
+</form>
+<a asp-page="Index" class="btn btn-outline-secondary">До списку</a>
