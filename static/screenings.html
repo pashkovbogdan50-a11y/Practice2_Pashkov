@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Сеанси – Кінотеатр «Зоряний»</title>
+    <link rel="stylesheet" href="site.css" />
+</head>
+<body>
+<header>
+    <div class="top">
+        <a class="logo" href="index.html"><span>З</span>ЗОРЯНИЙ</a>
+        <nav class="menu">
+            <a href="index.html">Головна</a>
+            <a href="screenings.html" class="active">Сеанси</a>
+            <a href="halls.html">Зали</a>
+            <a href="about.html">Про нас</a>
+        </nav>
+    </div>
+</header>
+<main>
+    <h1>Розклад сеансів</h1>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>№</th><th>Фільм</th><th>Зал</th><th>Дата і час</th><th class="num">Ціна, грн</th><th class="num">Вільні місця</th></tr>
+            </thead>
+            <tbody>
+                <tr class="sold-out"><td>1</td><td>Дюна: Частина друга</td><td>Зал 1 (IMAX)</td><td>06.12.2026 18:30</td><td class="num">320,00</td><td class="num"><span class="badge">Аншлаг</span></td></tr>
+                <tr><td>2</td><td>Мавка. Справжній міф</td><td>Зал 2</td><td>06.12.2026 12:00</td><td class="num">150,00</td><td class="num">47</td></tr>
+                <tr><td>3</td><td>Оппенгеймер</td><td>Зал 3 (VIP)</td><td>06.12.2026 20:15</td><td class="num">450,00</td><td class="num">6</td></tr>
+                <tr><td>4</td><td>Головоломка 2</td><td>Зал 2</td><td>07.12.2026 10:00</td><td class="num">135,50</td><td class="num">82</td></tr>
+                <tr><td>5</td><td>Довбуш</td><td>Зал 1 (IMAX)</td><td>07.12.2026 19:00</td><td class="num">280,00</td><td class="num">15</td></tr>
+                <tr><td>6</td><td>Інтерстеллар</td><td>Зал 4</td><td>08.12.2026 21:00</td><td class="num">199,99</td><td class="num">15</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <section>
+        <h2>Додати сеанс</h2>
+        <form method="post" action="https://httpbin.org/post">
+            <label for="title">Назва фільму *</label>
+            <input id="title" name="MovieTitle" required maxlength="100" />
+
+            <label for="hall">Зал *</label>
+            <select id="hall" name="HallId" required>
+                <option value="">– оберіть зал –</option>
+                <option value="1">Зал 1 (IMAX)</option>
+                <option value="2">Зал 2</option>
+                <option value="3">Зал 3 (VIP)</option>
+                <option value="4">Зал 4</option>
+            </select>
+
+            <label for="start">Дата і час сеансу *</label>
+            <input id="start" name="StartTime" type="datetime-local" required
+                   min="2026-01-01T09:00" max="2027-12-31T23:59" />
+
+            <label for="price">Ціна квитка, грн *</label>
+            <input id="price" name="TicketPrice" type="number" required min="50" max="2000" step="0.01" />
+
+            <label for="seats">Вільних місць *</label>
+            <input id="seats" name="FreeSeats" type="number" required min="0" max="300" />
+
+            <label for="age">Вікове обмеження</label>
+            <input id="age" name="AgeRating" pattern="(0|6|12|16|18)\+"
+                   title="Одне з значень: 0+, 6+, 12+, 16+, 18+" placeholder="12+" />
+            <div class="hint">Формат: 0+, 6+, 12+, 16+ або 18+</div>
+
+            <button class="btn" type="submit">Зберегти</button>
+        </form>
+    </section>
+</main>
+<footer>&copy; 2026 Кінотеатр «Зоряний» · м. Київ, вул. Кінематографістів, 1</footer>
+</body>
+</html>

@@ -1,0 +1,102 @@
+/* Кінотеатр «Зоряний» – стилі статичних сторінок (день 1) */
+:root {
+    --bg: #121212;
+    --panel: #1c1c1c;
+    --line: #2a2a2a;
+    --text: #e6e6e6;
+    --muted: #9a9a9a;
+    --red: #d32f2f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+a { color: #ff6b6b; }
+
+/* Шапка і меню */
+header { background: #0a0a0a; border-bottom: 1px solid var(--line); }
+.top {
+    max-width: 960px; margin: 0 auto; padding: 10px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.logo { color: #fff; font-weight: 700; letter-spacing: .08em; text-decoration: none; }
+.logo span {
+    display: inline-block; width: 26px; height: 26px; line-height: 26px; text-align: center;
+    background: var(--red); border-radius: 4px; margin-right: 6px;
+}
+.menu a {
+    color: #bbb; text-decoration: none; margin-left: 16px; padding: 4px 0;
+    border-bottom: 2px solid transparent;
+}
+.menu a:hover { color: #fff; }
+.menu a.active { color: #fff; border-bottom-color: var(--red); }
+
+main { max-width: 960px; margin: 0 auto; padding: 16px; }
+h1 { font-weight: 500; margin: 8px 0 16px; }
+h2 { font-weight: 500; margin-top: 32px; }
+.muted { color: var(--muted); }
+
+/* Банер на головній */
+.hero {
+    background: var(--panel); border-left: 4px solid var(--red);
+    padding: 32px 24px; border-radius: 6px; margin-bottom: 20px;
+}
+.hero h1 { margin-top: 0; }
+.btn {
+    display: inline-block; background: var(--red); color: #fff; text-decoration: none;
+    padding: 8px 20px; border-radius: 4px; border: 0; font-size: 1rem; cursor: pointer;
+}
+.btn:hover { background: #b71c1c; }
+
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
+.card h3 { margin: 0 0 6px; font-weight: 500; }
+.card p { margin: 0; color: var(--muted); }
+
+/* Таблиця */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin-bottom: 24px; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+th { background: var(--panel); font-weight: 600; }
+tbody tr:nth-child(even) { background: #171717; }
+tbody tr:hover { background: #222; }
+td.num, th.num { text-align: right; }
+tr.sold-out { background: #3b1416 !important; color: #f3c1c1; }
+.badge { background: var(--red); color: #fff; font-size: .75rem; padding: 2px 6px; border-radius: 4px; }
+
+/* Форма */
+form {
+    display: grid; grid-template-columns: 200px 1fr; gap: 10px 12px; max-width: 620px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px;
+}
+label { padding-top: 6px; }
+input, select {
+    background: #0f0f0f; color: var(--text); border: 1px solid #444; border-radius: 4px;
+    padding: 7px 9px; font-size: 1rem; width: 100%;
+}
+input:focus, select:focus { outline: 2px solid var(--red); outline-offset: 1px; }
+input:user-invalid { border-color: #ff5252; }
+form .hint { grid-column: 2; font-size: .85rem; color: var(--muted); margin-top: -6px; }
+form button { grid-column: 2; justify-self: start; }
+
+footer {
+    text-align: center; padding: 14px; color: #777; font-size: .9rem;
+    border-top: 1px solid var(--line); margin-top: 24px; background: #0a0a0a;
+}
+
+/* Телефон (до 576 px): меню під логотипом, форма в один стовпчик */
+@media (max-width: 576px) {
+    .top { flex-direction: column; align-items: flex-start; }
+    .menu a { margin: 0 14px 0 0; display: inline-block; }
+    .cards { grid-template-columns: 1fr; }
+    form { grid-template-columns: 1fr; }
+    form .hint, form button { grid-column: 1; }
+    th, td { padding: 6px; font-size: .9rem; }
+}
