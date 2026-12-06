@@ -15,7 +15,6 @@ public interface IScreeningService
     Task<ServiceResult> ValidateUniqueAsync(Screening screening);
     Task<(SaveOutcome Outcome, Screening? DbValues)> SaveAsync(Screening tracked, byte[]? originalRowVersion);
     Task<ServiceResult> DeleteAsync(int id);
-    Task<ServiceResult> BuyTicketAsync(int id);
     /// <summary>Правило варіанта: чи ще відкритий продаж квитків.</summary>
     bool IsSaleOpen(Screening s);
     DateTime SalesCloseAt(Screening s);

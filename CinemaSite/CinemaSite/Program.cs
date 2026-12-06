@@ -1,5 +1,6 @@
 using System.Globalization;
 using CinemaSite.Data;
+using Microsoft.AspNetCore.Identity;
 using CinemaSite.Options;
 using CinemaSite.Services;
 using Microsoft.EntityFrameworkCore;
@@ -19,7 +20,45 @@ builder.WebHost.UseStaticWebAssets();
 
 // Реєструємо сервіси Razor Pages (пошук сторінок у папці Pages, тег-хелпери, прив'язка моделей).
 // Неявну перевірку [Required] для non-nullable рядків вимикаємо: правила задаємо самі (українською).
-builder.Services.AddRazorPages()
+// Identity: користувачі й ролі зберігаються в тій самій базі (AppDbContext)
+builder.Services.AddDefaultIdentity<IdentityUser>(o =>
+    {
+        o.SignIn.RequireConfirmedAccount = false;           // без підтвердження e-mail (навчальний проєкт)
+        o.Password.RequiredLength = 8;                      // вимоги до пароля
+        o.Password.RequireDigit = true;
+        o.Password.RequireUppercase = true;
+        o.Password.RequireLowercase = true;
+        o.Password.RequireNonAlphanumeric = false;
+        o.Lockout.MaxFailedAccessAttempts = 5;              // блокування після 5 невдалих спроб
+        o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+        o.User.RequireUniqueEmail = true;
+    })
+    .AddRoles<IdentityRole>()
+    .AddErrorDescriber<CinemaSite.Infrastructure.UkrainianIdentityErrorDescriber>()
+    .AddEntityFrameworkStores<AppDbContext>();
+
+// Політика: лише адміністратор
+builder.Services.AddAuthorization(o =>
+    o.AddPolicy("AdminOnly", p => p.RequireRole("Admin")));
+
+builder.Services.ConfigureApplicationCookie(o =>
+{
+    o.LoginPath = "/Identity/Account/Login";
+    o.AccessDeniedPath = "/Identity/Account/AccessDenied";
+});
+
+builder.Services.AddRazorPages(o =>
+    {
+        // Конвенції авторизації: доступ задаємо в одному місці, а не атрибутами на кожній сторінці
+        o.Conventions.AuthorizeFolder("/Admin", "AdminOnly");
+        o.Conventions.AuthorizePage("/Screenings/Create", "AdminOnly");
+        o.Conventions.AuthorizePage("/Screenings/Edit", "AdminOnly");
+        o.Conventions.AuthorizePage("/Screenings/Delete", "AdminOnly");
+        o.Conventions.AuthorizePage("/Halls/Create", "AdminOnly");
+        o.Conventions.AuthorizePage("/Halls/Edit", "AdminOnly");
+        o.Conventions.AuthorizePage("/Halls/Delete", "AdminOnly");
+        o.Conventions.AuthorizePage("/MyTickets");          // будь-який користувач, що увійшов
+    })
     .AddMvcOptions(o =>
     {
         o.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
@@ -46,6 +85,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 // Сервісний шар. Scoped – один екземпляр на HTTP-запит, як і в AppDbContext, який вони використовують.
 builder.Services.AddScoped<IScreeningService, ScreeningService>();
 builder.Services.AddScoped<IHallService, HallService>();
+builder.Services.AddScoped<IBookingService, BookingService>();
 
 // Демонстрація трьох часів життя сервісів (сторінка /Lifetime).
 builder.Services.AddTransient<ITransientOperation, Operation>();   // новий екземпляр щоразу
@@ -60,6 +100,8 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     DbInitializer.Seed(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+    // Ролі Admin/User та адміністратор із секретів користувача (не з Git)
+    await DbInitializer.SeedIdentityAsync(scope.ServiceProvider, app.Configuration, app.Logger);
 }
 
 // Власний middleware: вимірює час обробки кожного запиту і пише в журнал метод, шлях і код стану.
@@ -94,7 +136,9 @@ app.UseHttpsRedirection();
 // Вмикає маршрутизацію: визначає, яка кінцева точка (сторінка) відповідає URL.
 app.UseRouting();
 
-// Перевіряє права доступу до кінцевої точки (поки правил немає).
+// Визначає, хто користувач (cookie Identity) …
+app.UseAuthentication();
+// … і чи має він право на сторінку (політика AdminOnly, конвенції AuthorizePage).
 app.UseAuthorization();
 
 // Віддає статичні файли з wwwroot (CSS, JS, бібліотеки) з підтримкою кешування.

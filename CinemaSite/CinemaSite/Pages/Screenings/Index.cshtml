@@ -6,6 +6,7 @@
     var (timeNext, timeArrow) = Model.SortLink("time");
     var (priceNext, priceArrow) = Model.SortLink("price");
     var list = Model.Screenings;
+    bool isAdmin = User.IsInRole("Admin");   // кнопки керування бачить лише адміністратор
 }
 
 @section Header {
@@ -23,7 +24,7 @@
         else { <span>Знайдено: @list.TotalCount</span> }
     </h2>
     <div class="d-flex flex-wrap gap-2">
-        <a asp-page="Create" class="btn btn-sm btn-danger">+ Додати сеанс</a>
+        @if (isAdmin) { <a asp-page="Create" class="btn btn-sm btn-danger">+ Додати сеанс</a> }
         <a asp-page-handler="Export" asp-all-route-data='@(Model.RouteWith("View", null))' class="btn btn-sm btn-outline-secondary">CSV</a>
         <div class="btn-group" role="group" aria-label="Подання">
             <a class="btn btn-sm btn-outline-secondary @(view == "table" ? "active" : "")" asp-all-route-data='@(Model.RouteWith("View", "table"))'>Таблиця</a>
@@ -119,8 +120,11 @@ else
                     </td>
                     <td class="text-end text-nowrap">
                         <a asp-page="Details" asp-route-id="@s.Id" class="btn btn-sm btn-outline-light">Деталі</a>
-                        <a asp-page="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-light">Змінити</a>
-                        <a asp-page="Delete" asp-route-id="@s.Id" class="btn btn-sm btn-outline-danger">Видалити</a>
+                        @if (isAdmin)
+                        {
+                            <a asp-page="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-light">Змінити</a>
+                            <a asp-page="Delete" asp-route-id="@s.Id" class="btn btn-sm btn-outline-danger">Видалити</a>
+                        }
                     </td>
                 </tr>
             }

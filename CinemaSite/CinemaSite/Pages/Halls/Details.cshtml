@@ -28,5 +28,5 @@ else
         </table>
     </div>
 }
-<a asp-page="Edit" asp-route-id="@Model.Hall.Id" class="btn btn-outline-light">Змінити</a>
+@if (User.IsInRole("Admin")) { <a asp-page="Edit" asp-route-id="@Model.Hall.Id" class="btn btn-outline-light">Змінити</a> }
 <a asp-page="Index" class="btn btn-outline-secondary">До списку зал</a>

@@ -22,7 +22,20 @@
         </dl>
     </div>
 </div>
-<form method="post" asp-page-handler="Buy" asp-route-id="@Model.Screening.Id" class="d-inline">
-    <button type="submit" class="btn btn-danger" disabled="@(Model.Screening.IsSoldOut || !Model.SaleOpen)">Купити квиток</button>
-</form>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form method="post" asp-page-handler="Book" asp-route-id="@Model.Screening.Id" class="d-inline-flex gap-2 align-items-center me-2">
+        <label for="seats" class="small text-secondary">Місць:</label>
+        <select id="seats" name="seats" class="form-select form-select-sm" style="width:auto">
+            @for (int i = 1; i <= Math.Clamp(Model.Screening.FreeSeats, 1, 10); i++) { <option value="@i">@i</option> }
+        </select>
+        <button type="submit" class="btn btn-danger" disabled="@(Model.Screening.IsSoldOut || !Model.SaleOpen)">
+            <i class="bi bi-ticket-perforated"></i> Забронювати
+        </button>
+    </form>
+}
+else
+{
+    <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Request.Path" class="btn btn-danger">Увійдіть, щоб забронювати</a>
+}
 <a asp-page="Index" class="btn btn-outline-secondary">До списку</a>

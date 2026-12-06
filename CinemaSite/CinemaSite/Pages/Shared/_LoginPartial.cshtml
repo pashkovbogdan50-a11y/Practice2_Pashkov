@@ -1,0 +1,27 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+@* Блок входу/виходу в навігації *@
+<ul class="navbar-nav ms-lg-3">
+@if (SignInManager.IsSignedIn(User))
+{
+    @if (User.IsInRole("Admin"))
+    {
+        <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Admin/Users"><i class="bi bi-shield-lock"></i> Адмін</a></li>
+    }
+    <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/MyTickets"><i class="bi bi-ticket"></i> Мої квитки</a></li>
+    <li class="nav-item d-flex align-items-center" title="@UserManager.GetUserName(User)">
+        <span class="navbar-text small text-secondary px-2 d-none d-xxl-inline" title="Ви увійшли як">@UserManager.GetUserName(User)</span>
+    </li>
+    <li class="nav-item">
+        <form id="logoutForm" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/Index", new { area = "" })" method="post">
+            <button id="logout" type="submit" class="nav-link btn btn-link border-0"><i class="bi bi-box-arrow-right"></i> Вийти</button>
+        </form>
+    </li>
+}
+else
+{
+    <li class="nav-item"><a class="nav-link" id="register" asp-area="Identity" asp-page="/Account/Register">Реєстрація</a></li>
+    <li class="nav-item"><a class="nav-link" id="login" asp-area="Identity" asp-page="/Account/Login"><i class="bi bi-box-arrow-in-right"></i> Вхід</a></li>
+}
+</ul>

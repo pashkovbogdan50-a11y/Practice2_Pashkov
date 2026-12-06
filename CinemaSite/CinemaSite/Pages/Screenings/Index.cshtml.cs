@@ -23,7 +23,7 @@ public class IndexModel : PageModel
         PageSize = _paging.DefaultPageSize;
     }
 
-    public int[] PageSizes => _paging.AllowedPageSizes;
+    public int[] PageSizes => _paging.SizesOrDefault;
 
     // ---- Параметри з рядка запиту (GET-форма фільтрів) ----
     [BindProperty(SupportsGet = true)] public string? Search { get; set; }

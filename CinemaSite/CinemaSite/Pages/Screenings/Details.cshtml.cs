@@ -1,5 +1,6 @@
 using CinemaSite.Models;
 using CinemaSite.Services;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -24,11 +25,15 @@ public class DetailsModel : PageModel
         return Page();
     }
 
-    // Іменований обробник: купівля квитка (правила – у сервісі)
-    public async Task<IActionResult> OnPostBuyAsync(int id)
+    // Іменований обробник: бронювання місць (потрібен вхід; правила – у BookingService)
+    public async Task<IActionResult> OnPostBookAsync(int id, int seats, [FromServices] IBookingService bookings)
     {
-        var r = await _service.BuyTicketAsync(id);
-        if (r.Ok) TempData["Message"] = "Квиток куплено.";
+        // Атрибути [Authorize] на окремих обробниках Razor Pages не діють, тому перевіряємо тут:
+        // Challenge() перенаправить на сторінку входу
+        if (User.Identity?.IsAuthenticated != true) return Challenge();
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        var r = await bookings.BookAsync(id, userId, seats);
+        if (r.Ok) TempData["Message"] = $"Заброньовано місць: {seats}. Бронювання – на сторінці «Мої квитки».";
         else TempData["Error"] = r.Error;
         return RedirectToPage(new { id });
     }

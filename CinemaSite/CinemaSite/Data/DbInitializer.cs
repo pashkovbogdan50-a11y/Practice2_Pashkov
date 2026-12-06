@@ -1,4 +1,5 @@
 using CinemaSite.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace CinemaSite.Data;
@@ -29,5 +30,38 @@ public static class DbInitializer
                 new Screening { MovieTitle = "Демонстраційний сеанс 2", HallId = hall.Id, StartTime = start.AddHours(3), TicketPrice = 180, FreeSeats = 100 });
             db.SaveChanges();
         }
+    }
+
+    /// <summary>Ролі та обліковий запис адміністратора. E-mail і пароль беруться з конфігурації
+    /// (секрети користувача: dotnet user-secrets set "AdminUser:Password" "..."), у Git їх немає.</summary>
+    public static async Task SeedIdentityAsync(IServiceProvider sp, IConfiguration config, ILogger log)
+    {
+        var roles = sp.GetRequiredService<RoleManager<IdentityRole>>();
+        foreach (var r in new[] { "Admin", "User" })
+            if (!await roles.RoleExistsAsync(r))
+                await roles.CreateAsync(new IdentityRole(r));
+
+        var email = config["AdminUser:Email"];
+        var password = config["AdminUser:Password"];
+        if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
+        {
+            log.LogWarning("AdminUser:Email/Password не задано – адміністратора не створено (див. README).");
+            return;
+        }
+        var users = sp.GetRequiredService<UserManager<IdentityUser>>();
+        var admin = await users.FindByEmailAsync(email);
+        if (admin == null)
+        {
+            admin = new IdentityUser { UserName = email, Email = email, EmailConfirmed = true };
+            var res = await users.CreateAsync(admin, password);
+            if (!res.Succeeded)
+            {
+                log.LogError("Не вдалося створити адміністратора: {Errors}", string.Join("; ", res.Errors.Select(e => e.Description)));
+                return;
+            }
+            log.LogInformation("Створено адміністратора {Email}", email);
+        }
+        if (!await users.IsInRoleAsync(admin, "Admin"))
+            await users.AddToRoleAsync(admin, "Admin");
     }
 }

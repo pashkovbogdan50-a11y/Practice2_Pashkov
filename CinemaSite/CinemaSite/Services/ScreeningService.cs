@@ -141,22 +141,6 @@ public class ScreeningService : IScreeningService
     public DateTime SalesCloseAt(Screening s) => s.StartTime.AddMinutes(-_cinema.SalesCloseMinutes);
     public bool IsSaleOpen(Screening s) => Now < SalesCloseAt(s);
 
-    public async Task<ServiceResult> BuyTicketAsync(int id)
-    {
-        var s = await _db.Screenings.FindAsync(id);
-        if (s == null) return ServiceResult.Fail("Сеанс не знайдено.");
-        if (!IsSaleOpen(s))
-        {
-            _log.LogInformation("Відмова в продажу: сеанс {Id} починається о {Start:t}, продаж закрито", id, s.StartTime);
-            return ServiceResult.Fail($"Продаж закрито: квитки продаються не пізніше ніж за {_cinema.SalesCloseMinutes} хв до початку.");
-        }
-        if (s.FreeSeats <= 0) return ServiceResult.Fail("Вільних місць немає – аншлаг.");
-        s.FreeSeats--;
-        await _db.SaveChangesAsync();
-        _log.LogInformation("Продано квиток на сеанс {Id}, залишилось {Free}", id, s.FreeSeats);
-        return ServiceResult.Success();
-    }
-
     // ---------- Статистика (GROUP BY на боці SQL Server) ----------
     public async Task<StatsData> GetStatsAsync()
     {

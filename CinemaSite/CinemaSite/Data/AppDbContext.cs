@@ -1,17 +1,33 @@
 using CinemaSite.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace CinemaSite.Data;
 
-public class AppDbContext : DbContext
+// IdentityDbContext додає таблиці AspNetUsers, AspNetRoles, AspNetUserRoles тощо
+public class AppDbContext : IdentityDbContext<IdentityUser>
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
     public DbSet<Hall> Halls => Set<Hall>();
     public DbSet<Screening> Screenings => Set<Screening>();
+    public DbSet<Booking> Bookings => Set<Booking>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Обов'язково: налаштування таблиць Identity
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Booking>(e =>
+        {
+            // Видалили сеанс – його бронювання теж видаляються
+            e.HasOne(b => b.Screening).WithMany().HasForeignKey(b => b.ScreeningId).OnDelete(DeleteBehavior.Cascade);
+            // Зв'язок з користувачем Identity (без навігаційної властивості)
+            e.HasOne<IdentityUser>().WithMany().HasForeignKey(b => b.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(b => b.UserId);
+        });
+
         modelBuilder.Entity<Screening>(e =>
         {
             // Зв'язок «один до багатьох»: заборона видалення зали, у якій є сеанси

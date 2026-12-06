@@ -1,0 +1,11 @@
+@page
+@model AccessDeniedModel
+@{
+    ViewData["Title"] = "Доступ заборонено";
+}
+<div class="text-center py-5">
+    <div class="display-1 fw-bold text-danger">403</div>
+    <h1 class="h3">Доступ заборонено</h1>
+    <p class="text-secondary">Ця сторінка доступна лише адміністратору кінотеатру.</p>
+    <a asp-area="" asp-page="/Screenings/Index" class="btn btn-danger">До розкладу сеансів</a>
+</div>

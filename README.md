@@ -60,3 +60,18 @@ CinemaSite/
 `Cinema__SalesCloseMinutes=10`.
 
 Сторінки помилок: `/StatusCode/{code}` (404 тощо, `UseStatusCodePagesWithReExecute`), `/Error` (500 у Production).
+
+## День 10 — Identity, ролі, бронювання
+- ASP.NET Core Identity (`IdentityDbContext`), ролі **Admin** і **User**, політика `AdminOnly`.
+- Додавати/змінювати/видаляти сеанси й зали може лише адміністратор (конвенції `AuthorizePage` у `Program.cs`).
+- Зареєстрований користувач бронює місця на сеанс і бачить їх на сторінці **«Мої квитки»** (`/MyTickets`).
+- Сторінка `/Admin/Users` — список користувачів і ролей (лише Admin).
+- Пароль: від 8 символів, велика й мала літери, цифра; після 5 невдалих входів — блокування на 5 хв.
+
+**Обліковий запис адміністратора** не зберігається в Git. Його задають секретами користувача:
+```
+cd CinemaSite/CinemaSite
+dotnet user-secrets set "AdminUser:Email" "admin@zoryanyi.test"
+dotnet user-secrets set "AdminUser:Password" "<ваш пароль>"
+```
+Під час запуску застосунок створить ролі та адміністратора (див. `DbInitializer.SeedIdentityAsync`).
