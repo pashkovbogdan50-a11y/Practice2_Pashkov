@@ -2,6 +2,93 @@
 @model CinemaSite.Pages.Screenings.IndexModel
 @{
     ViewData["Title"] = "Сеанси";
+    string view = Request.Query["view"] == "cards" ? "cards" : "table";
 }
-<h1>Розклад сеансів</h1>
-<p>Тут буде список сеансів (день 3).</p>
+
+@section Header {
+    <div class="page-header mb-4">
+        <div class="container">
+            <h1 class="h3 mb-1">Розклад сеансів</h1>
+            <p class="mb-0 text-body-secondary">Ціни вказано за один квиток. Якщо місць немає – сеанс позначено «Аншлаг».</p>
+        </div>
+    </div>
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="h5 mb-0">Усього сеансів: @Model.Screenings.Count</h2>
+    <div class="btn-group" role="group" aria-label="Подання">
+        <a class="btn btn-sm btn-outline-secondary @(view == "table" ? "active" : "")" asp-route-view="table">
+            Таблиця
+        </a>
+        <a class="btn btn-sm btn-outline-secondary @(view == "cards" ? "active" : "")" asp-route-view="cards">
+            Картки
+        </a>
+    </div>
+</div>
+
+@if (Model.Screenings.Count == 0)
+{
+    <div class="alert alert-secondary text-center py-4">
+        Записів немає
+    </div>
+}
+else if (view == "cards")
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        @foreach (var s in Model.Screenings)
+        {
+            <div class="col"><partial name="_ScreeningCard" model="s" /></div>
+        }
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Фільм</th>
+                    <th>Зала</th>
+                    <th>Дата</th>
+                    <th>Час</th>
+                    <th class="text-end">Ціна, ₴</th>
+                    <th class="text-end">Вільні місця</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var s in Model.Screenings)
+            {
+                <tr class="@(s.IsSoldOut ? "table-danger" : "")">
+                    <td>@s.Id</td>
+                    <td>
+                        @s.MovieTitle
+                        @if (s.Is3D) { <span class="badge text-bg-secondary ms-1">3D</span> }
+                    </td>
+                    <td>@s.HallName</td>
+                    <td>@s.StartTime.ToString("dd.MM.yyyy")</td>
+                    <td>@s.StartTime.ToString("HH:mm")</td>
+                    <td class="text-end">@s.TicketPrice.ToString("N2")</td>
+                    <td class="text-end">
+                        @if (s.IsSoldOut)
+                        {
+                            <span class="badge text-bg-danger">Аншлаг</span>
+                        }
+                        else
+                        {
+                            @s.FreeSeats
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+            <tfoot class="table-group-divider fw-semibold">
+                <tr>
+                    <td colspan="5">Разом сеансів: @Model.Screenings.Count (з них аншлаг: @Model.SoldOutCount)</td>
+                    <td class="text-end">сер. @Model.AveragePrice.ToString("N2")</td>
+                    <td class="text-end">@Model.TotalFreeSeats</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+}

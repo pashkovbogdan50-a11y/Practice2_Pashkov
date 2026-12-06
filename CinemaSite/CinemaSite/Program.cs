@@ -1,3 +1,10 @@
+using System.Globalization;
+
+// Українські формати чисел і дат: N2 → «1 234,50», дата → «06.12.2026»
+var culture = new CultureInfo("uk-UA");
+CultureInfo.DefaultThreadCurrentCulture = culture;
+CultureInfo.DefaultThreadCurrentUICulture = culture;
+
 // Створюємо будівельник застосунку: він читає конфігурацію (appsettings.json, змінні середовища)
 // і містить колекцію сервісів для впровадження залежностей.
 var builder = WebApplication.CreateBuilder(args);

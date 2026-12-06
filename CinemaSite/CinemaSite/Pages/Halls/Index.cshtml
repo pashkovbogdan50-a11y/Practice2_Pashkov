@@ -1,0 +1,27 @@
+@page
+@{
+    ViewData["Title"] = "Зали";
+    var halls = new[]
+    {
+        (Name: "Зала 1 (IMAX)", Seats: 220, Note: "Великий екран, звук Dolby Atmos"),
+        (Name: "Зала 2",        Seats: 120, Note: "Сімейна зала"),
+        (Name: "Зала 3 (VIP)",  Seats: 24,  Note: "Крісла-реклайнери, обслуговування в залі"),
+        (Name: "Зала 4",        Seats: 80,  Note: "Камерна зала для артхаусу"),
+    };
+}
+<h1 class="h3 mb-3"><i class="bi bi-door-open"></i> Зали</h1>
+<p class="text-secondary">Пов'язана сутність. У день 6 зали буде винесено в окрему таблицю бази даних.</p>
+<div class="row row-cols-1 row-cols-md-2 g-3">
+    @foreach (var h in halls)
+    {
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><a asp-page="/Halls/Info" asp-route-hall="@h.Name">@h.Name</a></h5>
+                    <p class="card-text text-body-secondary mb-2">@h.Note</p>
+                    <span class="badge text-bg-secondary"><i class="bi bi-people"></i> @h.Seats місць</span>
+                </div>
+            </div>
+        </div>
+    }
+</div>

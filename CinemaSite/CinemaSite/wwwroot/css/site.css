@@ -1,31 +1,61 @@
-html {
-  font-size: 14px;
+/* Тема кінотеатру: темний фон, червоний акцент (Bootstrap dark + кілька правок) */
+:root, [data-bs-theme=dark] {
+    --bs-body-bg: #121212;
+    --bs-body-color: #e6e6e6;
+    --bs-border-color: #2a2a2a;
+    --kino-red: #d32f2f;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
+html { font-size: 15px; }
+@media (min-width: 768px) { html { font-size: 16px; } }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+/* Навігація */
+.navbar-cinema { background: #0a0a0a; }
+.navbar-cinema .navbar-brand { letter-spacing: .08em; }
+.brand-mark {
+    display: inline-block; width: 28px; height: 28px; line-height: 28px; text-align: center;
+    background: var(--kino-red); color: #fff; border-radius: 4px; margin-right: 6px; font-size: .95rem;
 }
+.brand-sub { font-weight: 400; font-size: .7rem; color: #888; letter-spacing: .15em; text-transform: uppercase; }
+.navbar-cinema .nav-link { color: #bbb; border-bottom: 2px solid transparent; }
+.navbar-cinema .nav-link:hover { color: #fff; }
+.navbar-cinema .nav-link.active { color: #fff; border-bottom-color: var(--kino-red); }
 
-html {
-  position: relative;
-  min-height: 100%;
+/* Заголовок сторінки (секція Header) */
+.page-header { background: #1a1a1a; border-bottom: 1px solid #2a2a2a; padding: 1.25rem 0; margin-top: -1.5rem; }
+
+/* Головна */
+.hero {
+    background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.85)), #1c1c1c;
+    border-left: 4px solid var(--kino-red);
+    padding: 3rem 2rem;
+    border-radius: 6px;
 }
+.hero-inner { max-width: 640px; }
 
-body {
-  margin-bottom: 60px;
+/* Картки */
+.card { background: #1c1c1c; border-color: #2a2a2a; border-radius: 6px; }
+.section-link { text-decoration: none; }
+.section-link:hover { border-color: var(--kino-red); }
+
+/* Картка сеансу */
+.session .time-chip {
+    border: 1px solid #555; border-radius: 4px; padding: .35rem .7rem;
+    font-size: 1.15rem; font-weight: 600; color: #fff;
 }
+.session.sold-out { border-color: var(--kino-red); }
+.session.sold-out .time-chip { border-color: var(--kino-red); color: #888; text-decoration: line-through; }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
-}
+/* Підвал */
+.footer-cinema { background: #0a0a0a; color: #888; font-size: .9rem; }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+/* Рядок «Аншлаг» у темній темі – темно-червоний замість світло-рожевого */
+[data-bs-theme=dark] .table-danger {
+    --bs-table-color: #f3c1c1;
+    --bs-table-bg: #3b1416;
+    --bs-table-striped-bg: #43181a;
+    --bs-table-striped-color: #f3c1c1;
+    --bs-table-hover-bg: #4a1b1d;
+    --bs-table-hover-color: #fff;
+    --bs-table-border-color: #5a2224;
 }

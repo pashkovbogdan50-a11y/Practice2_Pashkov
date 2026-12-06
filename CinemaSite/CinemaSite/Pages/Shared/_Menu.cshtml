@@ -1,0 +1,28 @@
+@{
+    // Шлях поточної сторінки, наприклад "/Screenings/Index"
+    var current = ViewContext.RouteData.Values["page"] as string ?? "";
+
+    // Пункт активний, якщо поточна сторінка лежить у його розділі
+    string Active(string section) =>
+        current.StartsWith(section, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+
+    var items = new[]
+    {
+        (Page: "/Screenings/Index", Section: "/Screenings", Icon: "bi-ticket-perforated", Text: "Сеанси"),
+        (Page: "/Halls/Index",      Section: "/Halls",      Icon: "bi-door-open",         Text: "Зали"),
+        (Page: "/About",            Section: "/About",      Icon: "bi-info-circle",       Text: "Про нас"),
+        (Page: "/Contacts",         Section: "/Contacts",   Icon: "bi-telephone",         Text: "Контакти"),
+    };
+}
+<ul class="navbar-nav ms-auto">
+    @foreach (var item in items)
+    {
+        var css = Active(item.Section);
+        <li class="nav-item">
+            <a class="nav-link @css" asp-page="@item.Page"
+               aria-current="@(css == "active" ? "page" : null)">
+                <i class="bi @item.Icon"></i> @item.Text
+            </a>
+        </li>
+    }
+</ul>
