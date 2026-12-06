@@ -1,2 +1,10 @@
-﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    // Українська культура: десятковий роздільник – кома. Дозволяємо і кому, і крапку.
+    (function ($) {
+        const num = v => parseFloat(String(v).replace(',', '.'));
+        $.validator.methods.number = function (v, el) { return this.optional(el) || /^-?\d+([.,]\d+)?$/.test(v); };
+        $.validator.methods.range = function (v, el, p) { return this.optional(el) || (num(v) >= p[0] && num(v) <= p[1]); };
+    })(jQuery);
+</script>

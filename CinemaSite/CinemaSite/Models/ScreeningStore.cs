@@ -43,6 +43,21 @@ public static class ScreeningStore
         }
     }
 
+    public static void Update(Screening s)
+    {
+        lock (_lock)
+        {
+            var i = _items.FindIndex(x => x.Id == s.Id);
+            if (i >= 0) _items[i] = s;
+        }
+    }
+
+    /// <summary>Перевірка унікальності: у залі не може бути двох сеансів з однаковим часом початку.</summary>
+    public static bool HallTimeTaken(string hall, DateTime start, int exceptId = 0)
+    {
+        lock (_lock) return _items.Any(s => s.Id != exceptId && s.HallName == hall && s.StartTime == start);
+    }
+
     public static bool Remove(int id)
     {
         lock (_lock) return _items.RemoveAll(s => s.Id == id) > 0;

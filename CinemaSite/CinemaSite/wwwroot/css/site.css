@@ -59,3 +59,8 @@ html { font-size: 15px; }
     --bs-table-hover-color: #fff;
     --bs-table-border-color: #5a2224;
 }
+
+/* День 5: поля з помилками валідації */
+.input-validation-error { border-color: #ff5252 !important; }
+.input-validation-error:focus { box-shadow: 0 0 0 .25rem rgba(255, 82, 82, .25); }
+.validation-summary-valid { display: none; }

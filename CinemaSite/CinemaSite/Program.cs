@@ -12,7 +12,17 @@ var builder = WebApplication.CreateBuilder(args);
 // Реєструємо сервіси Razor Pages (пошук сторінок у папці Pages, тег-хелпери, прив'язка моделей).
 // Неявну перевірку [Required] для non-nullable рядків вимикаємо: правила задаємо самі (українською).
 builder.Services.AddRazorPages()
-    .AddMvcOptions(o => o.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
+    .AddMvcOptions(o =>
+    {
+        o.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+        // Повідомлення прив'язки моделі українською (наприклад, якщо в числове поле введено текст)
+        var m = o.ModelBindingMessageProvider;
+        m.SetValueMustNotBeNullAccessor(_ => "Поле обов'язкове.");
+        m.SetAttemptedValueIsInvalidAccessor((v, f) => $"Значення «{v}» некоректне для поля «{f}».");
+        m.SetValueIsInvalidAccessor(v => $"Значення «{v}» некоректне.");
+        m.SetValueMustBeANumberAccessor(f => $"Поле «{f}» має бути числом.");
+        m.SetMissingBindRequiredValueAccessor(f => $"Не передано значення для «{f}».");
+    });
 
 // Будуємо застосунок. Після цього рядка сервіси змінювати не можна – далі налаштовуємо конвеєр.
 var app = builder.Build();

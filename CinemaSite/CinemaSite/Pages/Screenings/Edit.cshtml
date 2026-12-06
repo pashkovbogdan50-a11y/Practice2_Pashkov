@@ -1,0 +1,19 @@
+@page "{id:int}"
+@model CinemaSite.Pages.Screenings.EditModel
+@{
+    ViewData["Title"] = "Редагування сеансу";
+}
+<h1 class="h3 mb-3">Редагування сеансу</h1>
+<div class="card" style="max-width:720px">
+    <div class="card-body">
+        <form method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <partial name="_Form" for="Screening" />
+            <button type="submit" class="btn btn-danger">Зберегти</button>
+            <a asp-page="Index" class="btn btn-link">Скасувати</a>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,39 @@
+@model Screening
+@* Спільні поля форми для сторінок Create і Edit (блок asp-validation-summary – на самих сторінках,
+   бо в частковому представленні з префіксом «Screening» він шукав би помилки лише цього префікса) *@
+<input type="hidden" asp-for="Id" />
+<div class="mb-3">
+    <label asp-for="MovieTitle" class="form-label"></label> <span class="text-danger">*</span>
+    <input asp-for="MovieTitle" class="form-control" />
+    <span asp-validation-for="MovieTitle" class="text-danger small"></span>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="HallName" class="form-label"></label> <span class="text-danger">*</span>
+        <select asp-for="HallName" asp-items="@(new SelectList(ScreeningStore.Halls))" class="form-select">
+            <option value="">-- оберіть залу --</option>
+        </select>
+        <span asp-validation-for="HallName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="StartTime" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="StartTime" class="form-control" />
+        <span asp-validation-for="StartTime" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="TicketPrice" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="TicketPrice" class="form-control" />
+        <span asp-validation-for="TicketPrice" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="FreeSeats" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="FreeSeats" class="form-control" />
+        <span asp-validation-for="FreeSeats" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3 d-flex align-items-end">
+        <div class="form-check">
+            <input asp-for="Is3D" class="form-check-input" />
+            <label asp-for="Is3D" class="form-check-label"></label>
+        </div>
+    </div>
+</div>
