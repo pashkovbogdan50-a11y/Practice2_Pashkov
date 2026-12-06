@@ -1,0 +1,66 @@
+@page
+@model CinemaSite.Pages.StatsModel
+@{
+    ViewData["Title"] = "Статистика";
+    int maxHall = Model.ByHall.Count == 0 ? 1 : Model.ByHall.Max(x => x.Count);
+    int maxDay = Model.ByDay.Count == 0 ? 1 : Model.ByDay.Max(x => x.Count);
+}
+<h1 class="h3 mb-3">Статистика сеансів</h1>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="stat-tile"><div class="small text-secondary">Сеансів</div><div class="v">@Model.Total</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-tile"><div class="small text-secondary">Зал</div><div class="v">@Model.ByHall.Count</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-tile"><div class="small text-secondary">Фільмів</div><div class="v">@Model.ByMovie.Count</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-tile"><div class="small text-secondary">Аншлагів</div><div class="v text-danger">@Model.ByHall.Sum(x => x.SoldOut)</div></div></div>
+</div>
+
+<h2 class="h5">За залами</h2>
+<div class="table-responsive mb-4">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Зала</th><th>Сеансів</th><th style="width:30%"></th><th class="text-end">Сер. ціна</th><th class="text-end">Вільних місць</th><th class="text-end">Аншлагів</th></tr></thead>
+        <tbody>
+        @foreach (var h in Model.ByHall)
+        {
+            <tr>
+                <td>@h.Hall</td><td>@h.Count</td>
+                <td><div class="bar" style="width:@(h.Count * 100 / maxHall)%"></div></td>
+                <td class="text-end">@h.AvgPrice.ToString("N2") грн</td>
+                <td class="text-end">@h.FreeSeats</td>
+                <td class="text-end">@h.SoldOut</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <h2 class="h5">За фільмами</h2>
+        <table class="table table-sm table-striped">
+            <thead><tr><th>Фільм</th><th class="text-end">Сеансів</th><th class="text-end">Ціна від–до</th></tr></thead>
+            <tbody>
+            @foreach (var m in Model.ByMovie)
+            {
+                <tr><td><a asp-page="/Screenings/Index" asp-route-Search="@m.Movie" class="link-light">@m.Movie</a></td>
+                    <td class="text-end">@m.Count</td>
+                    <td class="text-end">@m.MinPrice.ToString("N0")–@m.MaxPrice.ToString("N0") грн</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="col-lg-5">
+        <h2 class="h5">За днями</h2>
+        @foreach (var d in Model.ByDay)
+        {
+            <div class="d-flex align-items-center gap-2 mb-1 small">
+                <a class="text-nowrap link-light" style="width:5.5rem" asp-page="/Screenings/Index"
+                   asp-route-DateFrom="@d.Day.ToString("yyyy-MM-dd")" asp-route-DateTo="@d.Day.ToString("yyyy-MM-dd")">@d.Day.ToString("dd.MM ddd")</a>
+                <div class="bar" style="width:@(d.Count * 70 / maxDay)%"></div><span>@d.Count</span>
+            </div>
+        }
+    </div>
+</div>
+
+<details class="mt-4 small">
+    <summary class="text-secondary">SQL групування за залами (ToQueryString)</summary>
+    <pre class="sql-box mt-2">@Model.SqlByHall</pre>
+</details>

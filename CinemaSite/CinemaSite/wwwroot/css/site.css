@@ -64,3 +64,14 @@ html { font-size: 15px; }
 .input-validation-error { border-color: #ff5252 !important; }
 .input-validation-error:focus { box-shadow: 0 0 0 .25rem rgba(255, 82, 82, .25); }
 .validation-summary-valid { display: none; }
+
+/* День 8: фільтри, сортування, SQL */
+.filter-card { background: #1b1b1f; border-color: #2c2c33; }
+.sort-link { color: inherit; text-decoration: none; }
+.sort-link:hover { color: #e63946; }
+.pagination .page-item.active .page-link { background: #dc3545; border-color: #dc3545; }
+.pagination .page-link { color: #e9ecef; background: #1b1b1f; border-color: #2c2c33; }
+.sql-box { background: #0d0d10; color: #9fe2a6; padding: .75rem; border-radius: .5rem; white-space: pre-wrap; font-size: .78rem; }
+.stat-tile { background: #1b1b1f; border: 1px solid #2c2c33; border-radius: .75rem; padding: 1rem; }
+.stat-tile .v { font-size: 1.6rem; font-weight: 600; }
+.bar { height: .55rem; background: #dc3545; border-radius: .3rem; }

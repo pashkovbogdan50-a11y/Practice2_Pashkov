@@ -2,7 +2,10 @@
 @model CinemaSite.Pages.Screenings.IndexModel
 @{
     ViewData["Title"] = "Сеанси";
-    string view = Request.Query["view"] == "cards" ? "cards" : "table";
+    string view = Model.View == "cards" ? "cards" : "table";
+    var (timeNext, timeArrow) = Model.SortLink("time");
+    var (priceNext, priceArrow) = Model.SortLink("price");
+    var list = Model.Screenings;
 }
 
 @section Header {
@@ -15,41 +18,75 @@
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h2 class="h5 mb-0">Усього сеансів: @Model.Screenings.Count</h2>
+    <h2 class="h5 mb-0">
+        @if (list.TotalCount == 0) { <span>Нічого не знайдено</span> }
+        else { <span>Знайдено: @list.TotalCount</span> }
+    </h2>
     <div class="d-flex flex-wrap gap-2">
         <a asp-page="Create" class="btn btn-sm btn-danger">+ Додати сеанс</a>
-        <a asp-page-handler="Export" asp-route-search="@Model.Search" class="btn btn-sm btn-outline-secondary">CSV</a>
+        <a asp-page-handler="Export" asp-all-route-data='@(Model.RouteWith("View", null))' class="btn btn-sm btn-outline-secondary">CSV</a>
         <div class="btn-group" role="group" aria-label="Подання">
-            <a class="btn btn-sm btn-outline-secondary @(view == "table" ? "active" : "")" asp-route-view="table" asp-route-search="@Model.Search">Таблиця</a>
-            <a class="btn btn-sm btn-outline-secondary @(view == "cards" ? "active" : "")" asp-route-view="cards" asp-route-search="@Model.Search">Картки</a>
+            <a class="btn btn-sm btn-outline-secondary @(view == "table" ? "active" : "")" asp-all-route-data='@(Model.RouteWith("View", "table"))'>Таблиця</a>
+            <a class="btn btn-sm btn-outline-secondary @(view == "cards" ? "active" : "")" asp-all-route-data='@(Model.RouteWith("View", "cards"))'>Картки</a>
         </div>
     </div>
 </div>
 
-<form method="get" class="d-flex gap-2 mb-3" style="max-width:480px">
-    <input type="hidden" name="view" value="@view" />
-    <input asp-for="Search" class="form-control form-control-sm" placeholder="Пошук за назвою фільму" />
-    <button class="btn btn-sm btn-outline-light" type="submit">Знайти</button>
-    <a asp-page="Index" class="btn btn-sm btn-link">Скинути</a>
+@* Форма фільтрів методом GET: усі умови потрапляють у URL, тож посиланням можна поділитися *@
+<form method="get" class="card card-body mb-3 filter-card">
+    <input type="hidden" name="View" value="@Model.View" />
+    <input type="hidden" name="Sort" value="@Model.Sort" />
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small mb-1" for="Search">Фільм</label>
+            <input asp-for="Search" class="form-control form-control-sm" placeholder="Пошук за назвою фільму" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1" for="HallId">Зала</label>
+            <select asp-for="HallId" asp-items="Model.HallOptions" class="form-select form-select-sm">
+                <option value="">Усі зали</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-1" for="DateFrom">Дата від</label>
+            <input asp-for="DateFrom" type="date" class="form-control form-control-sm" />
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-1" for="DateTo">Дата до</label>
+            <input asp-for="DateTo" type="date" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button class="btn btn-sm btn-outline-light flex-fill" type="submit"><i class="bi bi-search"></i> Знайти</button>
+            <a asp-page="Index" class="btn btn-sm btn-link" title="Скинути фільтри">Скинути</a>
+        </div>
+    </div>
+    <input type="hidden" name="PageSize" value="@Model.PageSize" />
 </form>
 
-@if (Model.Screenings.Count == 0)
+@if (list.TotalCount == 0)
 {
     <div class="alert alert-secondary text-center py-4">
-        Записів немає
-    </div>
-}
-else if (view == "cards")
-{
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
-        @foreach (var s in Model.Screenings)
-        {
-            <div class="col"><partial name="_ScreeningCard" model="s" /></div>
-        }
+        @(Model.HasFilter ? "За вашим запитом сеансів не знайдено. Змініть умови пошуку." : "Записів немає")
     </div>
 }
 else
 {
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-2 small text-secondary">
+        Сортування:
+        <a class="sort-link" asp-all-route-data='@(Model.RouteWith("Sort", timeNext))'>за часом@(timeArrow)</a> ·
+        <a class="sort-link" asp-all-route-data='@(Model.RouteWith("Sort", priceNext))'>за ціною@(priceArrow)</a>
+    </div>
+    @if (view == "cards")
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+            @foreach (var s in list)
+            {
+                <div class="col"><partial name="_ScreeningCard" model="s" /></div>
+            }
+        </div>
+    }
+    else
+    {
     <div class="table-responsive">
         <table class="table table-striped table-hover align-middle">
             <thead>
@@ -57,15 +94,15 @@ else
                     <th>#</th>
                     <th>Фільм</th>
                     <th>Зала</th>
-                    <th>Дата</th>
+                    <th><a class="sort-link" asp-all-route-data='@(Model.RouteWith("Sort", timeNext))'>Дата@(timeArrow)</a></th>
                     <th>Час</th>
-                    <th class="text-end">Ціна, ₴</th>
+                    <th class="text-end"><a class="sort-link" asp-all-route-data='@(Model.RouteWith("Sort", priceNext))'>Ціна, ₴@(priceArrow)</a></th>
                     <th class="text-end">Вільні місця</th>
                     <th class="text-end">Дії</th>
                 </tr>
             </thead>
             <tbody>
-            @foreach (var s in Model.Screenings)
+            @foreach (var s in list)
             {
                 <tr class="@(s.IsSoldOut ? "table-danger" : "")">
                     <td>@s.Id</td>
@@ -73,19 +110,12 @@ else
                         @s.MovieTitle
                         @if (s.Hall?.Is3D == true) { <span class="badge text-bg-secondary ms-1">3D</span> }
                     </td>
-                    <td>@s.Hall?.Name</td>
+                    <td><a asp-page="/Halls/Details" asp-route-id="@s.HallId" class="link-light">@s.Hall?.Name</a></td>
                     <td>@s.StartTime.ToString("dd.MM.yyyy")</td>
                     <td>@s.StartTime.ToString("HH:mm")</td>
                     <td class="text-end">@s.TicketPrice.ToString("N2")</td>
                     <td class="text-end">
-                        @if (s.IsSoldOut)
-                        {
-                            <span class="badge text-bg-danger">Аншлаг</span>
-                        }
-                        else
-                        {
-                            @s.FreeSeats
-                        }
+                        @if (s.IsSoldOut) { <span class="badge text-bg-danger">Аншлаг</span> } else { @s.FreeSeats }
                     </td>
                     <td class="text-end text-nowrap">
                         <a asp-page="Details" asp-route-id="@s.Id" class="btn btn-sm btn-outline-light">Деталі</a>
@@ -97,7 +127,7 @@ else
             </tbody>
             <tfoot class="table-group-divider fw-semibold">
                 <tr>
-                    <td colspan="5">Разом сеансів: @Model.Screenings.Count (з них аншлаг: @Model.SoldOutCount)</td>
+                    <td colspan="5">Усього знайдено: @list.TotalCount (з них аншлаг: @Model.SoldOutCount)</td>
                     <td class="text-end">сер. @Model.AveragePrice.ToString("N2")</td>
                     <td class="text-end">@Model.TotalFreeSeats</td>
                     <td></td>
@@ -105,4 +135,38 @@ else
             </tfoot>
         </table>
     </div>
+    }
+
+    @* Пагінація *@
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+        <nav aria-label="Сторінки">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(list.HasPreviousPage ? "" : "disabled")">
+                    <a class="page-link" asp-all-route-data='@(Model.RouteWith("PageIndex", (list.PageIndex - 1).ToString()))'>‹ Назад</a>
+                </li>
+                @for (int i = 1; i <= list.TotalPages; i++)
+                {
+                    <li class="page-item @(i == list.PageIndex ? "active" : "")">
+                        <a class="page-link" asp-all-route-data='@(Model.RouteWith("PageIndex", i.ToString()))'>@i</a>
+                    </li>
+                }
+                <li class="page-item @(list.HasNextPage ? "" : "disabled")">
+                    <a class="page-link" asp-all-route-data='@(Model.RouteWith("PageIndex", (list.PageIndex + 1).ToString()))'>Далі ›</a>
+                </li>
+            </ul>
+        </nav>
+        <div class="small text-secondary">
+            Сторінка @list.PageIndex з @list.TotalPages · показувати по
+            @foreach (var size in CinemaSite.Pages.Screenings.IndexModel.PageSizes)
+            {
+                if (size == Model.PageSize) { <b class="mx-1">@size</b> }
+                else { <a class="mx-1" asp-all-route-data='@(Model.RouteWith("PageSize", size.ToString()))'>@size</a> }
+            }
+        </div>
+    </div>
 }
+
+<details class="mt-4 small">
+    <summary class="text-secondary">SQL-запит цієї сторінки (ToQueryString)</summary>
+    <pre class="sql-box mt-2">@Model.SqlText</pre>
+</details>
